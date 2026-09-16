@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+
+{% block title %}Careers - SkillNexus{% endblock %}
+
+{% block content %}
+
+<section class="dashboard">
+
+    <div class="dashboard-header">
+        <div>
+            <p class="hero-tag">CAREER EXPLORATION</p>
+
+            <h1>Explore Careers</h1>
+
+            <p>
+                Choose a career path and discover the skills you need
+                to become job-ready.
+            </p>
+        </div>
+    </div>
+
+
+    <div class="career-grid">
+
+        {% if careers %}
+
+            {% for career in careers %}
+
+            <div class="career-card">
+
+                <p class="hero-tag">CAREER PATH</p>
+
+                <h2>
+                    {{ career.career_name }}
+                </h2>
+
+                <p>
+                    {{ career.description }}
+                </p>
+
+                <a
+                    href="{{ url_for('career_details', career_id=career.id) }}"
+                    class="btn"
+                >
+                    View Career
+                </a>
+
+            </div>
+
+            {% endfor %}
+
+        {% else %}
+
+            <div class="dashboard-card">
+
+                <div class="empty-state">
+
+                    <div class="empty-icon">
+                        +
+                    </div>
+
+                    <h3>No careers available</h3>
+
+                    <p>
+                        Career information will appear here once
+                        careers are added to the database.
+                    </p>
+
+                </div>
+
+            </div>
+
+        {% endif %}
+
+    </div>
+
+</section>
+
+{% endblock %}

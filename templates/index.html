@@ -1,0 +1,1011 @@
+{% extends "base.html" %}
+
+{% block title %}SkillNexus - Discover Your Potential{% endblock %}
+
+{% block content %}
+
+<section class="hero">
+
+    <div class="hero-content">
+
+        <p class="hero-tag">AI-POWERED SKILL ANALYSIS</p>
+
+        <h1>
+            Understand your skills.
+            <span>Build your future.</span>
+        </h1>
+
+        <p class="hero-text">
+            SkillNexus helps students discover their strengths,
+            identify skill gaps, explore suitable career paths,
+            and create a personalized roadmap for their future.
+        </p>
+
+        <div class="hero-buttons">
+
+            {% if session.get("user_id") %}
+
+                <a href="{{ url_for('dashboard') }}" class="primary-btn">
+                    View My Dashboard
+                </a>
+
+                <a href="{{ url_for('careers') }}" class="secondary-btn">
+                    Explore Careers
+                </a>
+
+            {% else %}
+
+                <a href="{{ url_for('register') }}" class="primary-btn">
+                    Start Your Skill Analysis
+                </a>
+
+                <a href="{{ url_for('careers') }}" class="secondary-btn">
+                    Explore Careers
+                </a>
+
+            {% endif %}
+
+        </div>
+
+    </div>
+
+
+    <!-- Skill Profile Card -->
+
+    <div class="hero-card skill-profile-card">
+
+        <div class="card-header">
+
+            <div>
+
+                <p class="profile-card-label">
+                    YOUR SKILL PROFILE
+                </p>
+
+                <h3>
+                    Career Readiness
+                </h3>
+
+
+                {% if session.get("user_id") %}
+
+                    <div class="career-selector">
+
+                        <label for="careerSelect">
+                            Target Career
+                        </label>
+
+                        <form
+                            action="{{ url_for('set_career') }}"
+                            method="POST"
+                        >
+
+                            <select
+                                id="careerSelect"
+                                name="career_id"
+                                onchange="this.form.submit()"
+                            >
+
+                                <option value="">
+                                    Select your target career
+                                </option>
+
+                                {% for item in careers %}
+
+                                    <option
+                                        value="{{ item.id }}"
+                                        {% if career and career.id == item.id %}
+                                            selected
+                                        {% endif %}
+                                    >
+                                        {{ item.career_name }}
+                                    </option>
+
+                                {% endfor %}
+
+                            </select>
+
+                        </form>
+
+                    </div>
+
+                {% else %}
+
+                    <p class="target-career">
+                        Login to view your personalized career readiness.
+                    </p>
+
+                {% endif %}
+
+            </div>
+
+
+            <div class="profile-status">
+
+                <span class="status-dot"></span>
+
+                {% if session.get("user_id") %}
+                    Active
+                {% else %}
+                    Preview
+                {% endif %}
+
+            </div>
+
+        </div>
+
+
+        {% if career %}
+
+            <!-- Career Score -->
+
+            <div class="profile-score">
+
+                <div class="score-circle">
+
+                    <div
+                        class="score-ring"
+                        style="--score: {{ readiness_score }}%;"
+                    >
+
+                        <div class="score-inner">
+
+                            <strong
+                                class="score-number"
+                                data-score="{{ readiness_score }}"
+                            >
+                                0%
+                            </strong>
+
+                            <small>
+                                Career Match
+                            </small>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <div class="score-info">
+
+                    <span class="score-career-label">
+                        TARGET CAREER
+                    </span>
+
+                    <h3>
+                        {{ career.career_name }}
+                    </h3>
+
+
+                    {% if readiness_score >= 75 %}
+
+                        <p>
+                            Your skills are strongly aligned
+                            with this career path.
+                        </p>
+
+                    {% elif readiness_score >= 50 %}
+
+                        <p>
+                            You have a solid foundation.
+                            Keep improving your career-specific skills.
+                        </p>
+
+                    {% elif readiness_score > 0 %}
+
+                        <p>
+                            You have started building your profile.
+                            Continue developing the required skills.
+                        </p>
+
+                    {% else %}
+
+                        <p>
+                            Add and improve your skills to
+                            increase your career readiness.
+                        </p>
+
+                    {% endif %}
+
+                </div>
+
+            </div>
+
+
+            <div class="profile-divider"></div>
+
+
+            <!-- Skill Progress -->
+
+            <div class="skill-preview">
+
+                <div class="skill-preview-header">
+
+                    <div>
+
+                        <p class="mini-label">
+                            CAREER SKILL MAP
+                        </p>
+
+                        <h4>
+                            Your progress
+                        </h4>
+
+                    </div>
+
+                    <span class="skill-count">
+                        {{ home_skills|length }} skills
+                    </span>
+
+                </div>
+
+
+                {% if home_skills %}
+
+                    <div class="skill-list-preview">
+
+                        {% for skill in home_skills[:5] %}
+
+                            <div
+                                class="skill-row interactive-skill"
+                                data-skill="{{ skill.skill_name }}"
+                                data-user="{{ skill.user_level }}"
+                                data-required="{{ skill.required_level }}"
+                                data-percent="{{ skill.user_percent }}"
+                            >
+
+                                <div class="skill-name">
+
+                                    <span>
+                                        {{ skill.skill_name }}
+                                    </span>
+
+                                    <small>
+                                        {{ skill.user_level }}/{{ skill.required_level }}
+                                    </small>
+
+                                </div>
+
+
+                                <div class="skill-bar-container">
+
+                                    <div class="skill-bar">
+
+                                        <div
+                                            class="skill-progress dynamic-progress"
+                                            data-progress="{{ skill.user_percent }}"
+                                        ></div>
+
+                                    </div>
+
+                                    <div
+                                        class="required-marker"
+                                        data-required="{{ skill.required_level }}"
+                                    ></div>
+
+                                </div>
+
+
+                                <strong>
+                                    {{ skill.user_percent }}%
+                                </strong>
+
+                            </div>
+
+                        {% endfor %}
+
+                    </div>
+
+
+                    <div class="skill-legend">
+
+                        <span>
+                            <i class="legend-current"></i>
+                            Your level
+                        </span>
+
+                        <span>
+                            <i class="legend-required"></i>
+                            Target level
+                        </span>
+
+                    </div>
+
+
+                    <!-- Interactive Skill Details -->
+
+                    <div
+                        class="skill-detail-box"
+                        id="skillDetailBox"
+                    >
+
+                        <div class="detail-placeholder">
+
+                            <span>⌁</span>
+
+                            <p>
+                                Click any skill to explore your progress
+                            </p>
+
+                        </div>
+
+                    </div>
+
+                {% else %}
+
+                    <div class="profile-empty">
+
+                        <div class="empty-profile-icon">
+                            +
+                        </div>
+
+                        <h4>
+                            No skills added yet
+                        </h4>
+
+                        <p>
+                            Add skills to your profile to see
+                            your personalized career progress.
+                        </p>
+
+                        <a
+                            href="{{ url_for('skills') }}"
+                            class="secondary-btn"
+                        >
+                            Add Skills
+                        </a>
+
+                    </div>
+
+                {% endif %}
+
+            </div>
+
+
+            <a
+                href="{{ url_for('dashboard') }}"
+                class="profile-card-link"
+            >
+
+                View Full Skill Analysis
+
+                <span>→</span>
+
+            </a>
+
+
+        {% else %}
+
+            <!-- Empty Career State -->
+
+            <div class="profile-empty">
+
+                <div class="empty-profile-icon">
+                    ✦
+                </div>
+
+                <h3>
+                    Choose Your Career Goal
+                </h3>
+
+                <p>
+                    Select a target career above and SkillNexus
+                    will compare your skills with its requirements.
+                </p>
+
+            </div>
+
+
+            {% if session.get("user_id") %}
+
+                <a
+                    href="{{ url_for('profile') }}"
+                    class="profile-card-link"
+                >
+
+                    Set Up Your Profile
+
+                    <span>→</span>
+
+                </a>
+
+            {% else %}
+
+                <a
+                    href="{{ url_for('register') }}"
+                    class="profile-card-link"
+                >
+
+                    Create Your Skill Profile
+
+                    <span>→</span>
+
+                </a>
+
+            {% endif %}
+
+        {% endif %}
+
+    </div>
+
+</section>
+
+
+<!-- FEATURES -->
+
+<section class="features-section">
+
+    <div class="section-heading">
+
+        <p>
+            WHAT SKILLNEXUS DOES
+        </p>
+
+        <h2>
+            From skills to a clear
+            <span>career direction.</span>
+        </h2>
+
+        <p>
+            Instead of randomly learning technologies,
+            understand what you know, what you are missing,
+            and what you should learn next.
+        </p>
+
+    </div>
+
+
+    <div class="feature-grid">
+
+        <div class="feature-card">
+
+            <div class="feature-icon">
+                01
+            </div>
+
+            <h3>
+                Skill Analysis
+            </h3>
+
+            <p>
+                Build your skill profile and understand
+                your current strengths and areas for improvement.
+            </p>
+
+        </div>
+
+
+        <div class="feature-card">
+
+            <div class="feature-icon">
+                02
+            </div>
+
+            <h3>
+                Skill Gap Detection
+            </h3>
+
+            <p>
+                Compare your current skills with the
+                skills required for your target career.
+            </p>
+
+        </div>
+
+
+        <div class="feature-card">
+
+            <div class="feature-icon">
+                03
+            </div>
+
+            <h3>
+                Career Matching
+            </h3>
+
+            <p>
+                Discover career paths that connect with
+                your existing skills and interests.
+            </p>
+
+        </div>
+
+
+        <div class="feature-card">
+
+            <div class="feature-icon">
+                04
+            </div>
+
+            <h3>
+                Personal Roadmap
+            </h3>
+
+            <p>
+                Follow a structured learning path showing
+                which skills you should focus on next.
+            </p>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- HOW IT WORKS -->
+
+<section class="how-section">
+
+    <div class="section-heading">
+
+        <p>
+            HOW IT WORKS
+        </p>
+
+        <h2>
+            Your journey with
+            <span>SkillNexus</span>
+        </h2>
+
+        <p>
+            Turn your current skills into a structured
+            path toward your career goals.
+        </p>
+
+    </div>
+
+
+    <div class="steps">
+
+        <div class="step">
+
+            <div class="step-number">
+                1
+            </div>
+
+            <h3>
+                Create Your Profile
+            </h3>
+
+            <p>
+                Add your education, skills, interests,
+                projects and career preferences.
+            </p>
+
+        </div>
+
+
+        <div class="step">
+
+            <div class="step-number">
+                2
+            </div>
+
+            <h3>
+                Analyze Your Skills
+            </h3>
+
+            <p>
+                SkillNexus evaluates your current skill
+                profile and calculates your career match.
+            </p>
+
+        </div>
+
+
+        <div class="step">
+
+            <div class="step-number">
+                3
+            </div>
+
+            <h3>
+                Find Your Gaps
+            </h3>
+
+            <p>
+                See which skills need improvement for
+                your selected career.
+            </p>
+
+        </div>
+
+
+        <div class="step">
+
+            <div class="step-number">
+                4
+            </div>
+
+            <h3>
+                Follow Your Roadmap
+            </h3>
+
+            <p>
+                Follow your personalized learning path
+                and improve your career readiness.
+            </p>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- AI SECTION -->
+
+<section class="ai-section">
+
+    <div class="ai-content">
+
+        <p class="hero-tag">
+            INTELLIGENT CAREER GUIDANCE
+        </p>
+
+        <h2>
+            Your skills tell a story.
+            <span>Let AI help you understand it.</span>
+        </h2>
+
+        <p>
+            SkillNexus can analyze your profile,
+            interpret your skill gaps, suggest suitable
+            career directions and provide personalized
+            learning recommendations.
+        </p>
+
+        <a
+            href="{{ url_for('ai_advisor') }}"
+            class="primary-btn"
+        >
+            Meet Your AI Advisor
+        </a>
+
+    </div>
+
+</section>
+
+
+<!-- FINAL CTA -->
+
+<section class="cta-section">
+
+    <h2>
+        Ready to understand your potential?
+    </h2>
+
+    <p>
+        Create your SkillNexus profile and start building
+        a smarter path toward your career.
+    </p>
+
+    <a
+        href="{{ url_for('register') }}"
+        class="primary-btn"
+    >
+        Get Started
+    </a>
+
+</section>
+
+
+<!-- INTERACTIVE JAVASCRIPT -->
+
+<script>
+
+document.addEventListener("DOMContentLoaded", function () {
+
+    /* ---------------- SCORE ANIMATION ---------------- */
+
+    const scoreElement =
+        document.querySelector(".score-number");
+
+    if (scoreElement) {
+
+        const finalScore =
+            parseFloat(scoreElement.dataset.score) || 0;
+
+        let currentScore = 0;
+
+        const scoreAnimation =
+            setInterval(function () {
+
+                currentScore += 1;
+
+                if (currentScore >= finalScore) {
+
+                    currentScore = finalScore;
+
+                    clearInterval(scoreAnimation);
+
+                }
+
+                scoreElement.textContent =
+                    Math.round(currentScore) + "%";
+
+            }, 15);
+
+    }
+
+
+    /* ---------------- SKILL BARS ---------------- */
+
+    const progressBars =
+        document.querySelectorAll(".dynamic-progress");
+
+
+    progressBars.forEach(function (bar) {
+
+        const progress =
+            parseFloat(bar.dataset.progress) || 0;
+
+        setTimeout(function () {
+
+            bar.style.width =
+                Math.min(progress, 100) + "%";
+
+        }, 200);
+
+    });
+
+
+    /* ---------------- REQUIRED MARKERS ---------------- */
+
+    const requiredMarkers =
+        document.querySelectorAll(".required-marker");
+
+
+    requiredMarkers.forEach(function (marker) {
+
+        /*
+            Required level is based on a 1-5 scale.
+            Example:
+            Level 5 = 100%
+            Level 4 = 80%
+            Level 3 = 60%
+            Level 2 = 40%
+            Level 1 = 20%
+        */
+
+        const required =
+            parseFloat(marker.dataset.required) || 1;
+
+        const requiredPercent =
+            Math.min(
+                Math.max((required / 5) * 100, 0),
+                100
+            );
+
+        marker.style.left =
+            requiredPercent + "%";
+
+    });
+
+
+    /* ---------------- INTERACTIVE SKILLS ---------------- */
+
+    const skillRows =
+        document.querySelectorAll(".interactive-skill");
+
+    const detailBox =
+        document.getElementById("skillDetailBox");
+
+
+    skillRows.forEach(function (row) {
+
+        row.addEventListener("click", function () {
+
+            skillRows.forEach(function (item) {
+
+                item.classList.remove(
+                    "active-skill"
+                );
+
+            });
+
+
+            row.classList.add(
+                "active-skill"
+            );
+
+
+            const skill =
+                row.dataset.skill;
+
+            const userLevel =
+                parseInt(row.dataset.user) || 0;
+
+            const requiredLevel =
+                parseInt(row.dataset.required) || 1;
+
+            const percent =
+                parseInt(row.dataset.percent) || 0;
+
+
+            const gap =
+                Math.max(
+                    requiredLevel - userLevel,
+                    0
+                );
+
+
+            let status =
+                "Needs improvement";
+
+            let statusClass =
+                "skill-gap";
+
+
+            if (userLevel >= requiredLevel) {
+
+                status =
+                    "Target reached";
+
+                statusClass =
+                    "skill-complete";
+
+            }
+
+            else if (
+                userLevel >= requiredLevel - 1
+            ) {
+
+                status =
+                    "Almost there";
+
+                statusClass =
+                    "skill-near";
+
+            }
+
+
+            let message = "";
+
+
+            if (gap === 0) {
+
+                message =
+                    "You have reached the required level for this skill.";
+
+            }
+
+            else if (gap === 1) {
+
+                message =
+                    "Improve this skill by 1 level to reach the target.";
+
+            }
+
+            else {
+
+                message =
+                    "You need " +
+                    gap +
+                    " more levels to reach the target.";
+
+            }
+
+
+            detailBox.innerHTML = `
+
+                <div class="skill-detail-header">
+
+                    <div>
+
+                        <span class="detail-label">
+                            SELECTED SKILL
+                        </span>
+
+                        <h4>
+                            ${skill}
+                        </h4>
+
+                    </div>
+
+
+                    <span class="skill-status ${statusClass}">
+                        ${status}
+                    </span>
+
+                </div>
+
+
+                <div class="detail-stats">
+
+                    <div>
+
+                        <span>
+                            Your Level
+                        </span>
+
+                        <strong>
+                            ${userLevel}/5
+                        </strong>
+
+                    </div>
+
+
+                    <div>
+
+                        <span>
+                            Target Level
+                        </span>
+
+                        <strong>
+                            ${requiredLevel}/5
+                        </strong>
+
+                    </div>
+
+
+                    <div>
+
+                        <span>
+                            Progress
+                        </span>
+
+                        <strong>
+                            ${percent}%
+                        </strong>
+
+                    </div>
+
+                </div>
+
+
+                <div class="detail-progress">
+
+                    <div class="detail-progress-bar">
+
+                        <div
+                            style="width: ${Math.min(percent, 100)}%;"
+                        ></div>
+
+                    </div>
+
+
+                    <small>
+                        ${message}
+                    </small>
+
+                </div>
+
+            `;
+
+        });
+
+    });
+
+
+    /* ---------------- CAREER SELECTOR ---------------- */
+
+    const careerSelect =
+        document.getElementById("careerSelect");
+
+
+    if (careerSelect) {
+
+        careerSelect.addEventListener(
+            "change",
+            function () {
+
+                if (this.value) {
+
+                    this.closest("form").submit();
+
+                }
+
+            }
+        );
+
+    }
+
+});
+
+</script>
+
+{% endblock %}

@@ -1,0 +1,233 @@
+{% extends "base.html" %}
+
+{% block title %}My Skills - SkillNexus{% endblock %}
+
+{% block content %}
+
+<section class="dashboard">
+
+    <div class="dashboard-header">
+        <div>
+            <p class="hero-tag">SKILL PROFILE</p>
+
+            <h1>My Skills</h1>
+
+            <p>
+                Add the skills you know and set your current proficiency level.
+            </p>
+        </div>
+    </div>
+
+
+    <div class="dashboard-grid">
+
+        <!-- Add Skill -->
+
+        <div class="dashboard-card">
+
+            <div class="card-title">
+                <div>
+                    <p class="hero-tag">ADD SKILL</p>
+                    <h2>Build Your Skill Profile</h2>
+                </div>
+            </div>
+
+            <form action="{{ url_for('skills') }}" method="POST">
+
+                <div class="form-group">
+                    <label for="skill_name">Skill</label>
+
+                    <input
+                        type="text"
+                        id="skill_name"
+                        name="skill_name"
+                        placeholder="e.g. Python"
+                        required
+                    >
+                </div>
+
+
+                <div class="form-group">
+                    <label for="category">Category</label>
+
+                    <select id="category" name="category" required>
+
+                        <option value="">
+                            Select category
+                        </option>
+
+                        <option value="Programming">
+                            Programming
+                        </option>
+
+                        <option value="Database">
+                            Database
+                        </option>
+
+                        <option value="Web Development">
+                            Web Development
+                        </option>
+
+                        <option value="Data Analytics">
+                            Data Analytics
+                        </option>
+
+                        <option value="Cloud">
+                            Cloud
+                        </option>
+
+                        <option value="AI">
+                            AI
+                        </option>
+
+                        <option value="Cybersecurity">
+                            Cybersecurity
+                        </option>
+
+                        <option value="Other">
+                            Other
+                        </option>
+
+                    </select>
+                </div>
+
+
+                <div class="form-group">
+
+                    <label for="proficiency">
+                        Proficiency
+                    </label>
+
+                    <select
+                        id="proficiency"
+                        name="proficiency"
+                        required
+                    >
+
+                        <option value="">
+                            Select level
+                        </option>
+
+                        <option value="1">
+                            1 - Beginner
+                        </option>
+
+                        <option value="2">
+                            2 - Basic
+                        </option>
+
+                        <option value="3">
+                            3 - Intermediate
+                        </option>
+
+                        <option value="4">
+                            4 - Advanced
+                        </option>
+
+                        <option value="5">
+                            5 - Expert
+                        </option>
+
+                    </select>
+
+                </div>
+
+
+                <button type="submit" class="auth-submit">
+                    Add Skill
+                </button>
+
+            </form>
+
+        </div>
+
+
+        <!-- Saved Skills -->
+
+        <div class="dashboard-card">
+
+            <div class="card-title">
+
+                <div>
+                    <p class="hero-tag">YOUR PROGRESS</p>
+                    <h2>Skill Levels</h2>
+                </div>
+
+            </div>
+
+
+            <div class="skill-list">
+
+                {% if user_skills %}
+
+                    {% for skill in user_skills %}
+
+                    <div class="saved-skill">
+
+                        <div>
+                            <h3>
+                                {{ skill.skill_name }}
+                            </h3>
+
+                            <p>
+                                {{ skill.category }}
+                            </p>
+                        </div>
+
+
+                        <div class="skill-level">
+
+                            <span>
+                                {{ skill.proficiency }}/5
+                            </span>
+
+                            <div class="skill-bar">
+
+                                <div class="skill-progress level-{{ skill.proficiency }}"></div>
+                            </div>
+
+                        </div>
+
+
+                        <a
+                            href="{{ url_for('delete_skill', skill_id=skill.skill_id) }}"
+                            class="delete-btn"
+                            onclick="return confirm('Remove this skill?');"
+                        >
+                            Remove
+                        </a>
+
+                    </div>
+
+                    {% endfor %}
+
+                {% else %}
+
+                    <div class="empty-state">
+
+                        <div class="empty-icon">
+                            +
+                        </div>
+
+                        <h3>
+                            Start adding your skills
+                        </h3>
+
+                        <p>
+                            Your saved skills will appear here once
+                            you add your first skill.
+                        </p>
+
+                    </div>
+
+                {% endif %}
+
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+{% endblock %}

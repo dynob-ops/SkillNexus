@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+
+{% block title %}Login - SkillNexus{% endblock %}
+
+{% block content %}
+
+<section class="auth-section">
+
+    <div class="auth-card">
+
+        <div class="auth-header">
+            <p class="hero-tag">WELCOME BACK</p>
+
+            <h1>Login to SkillNexus</h1>
+
+            <p>
+                Continue your journey toward your career goals.
+            </p>
+        </div>
+
+        <form action="{{ url_for('login') }}" method="POST">
+
+            <div class="form-group">
+                <label for="email">Email Address</label>
+
+                <input
+                    type="email"
+                    id="email"
+                    name="email"
+                    placeholder="Enter your email"
+                    required
+                >
+            </div>
+
+            <div class="form-group">
+                <label for="password">Password</label>
+
+                <input
+                    type="password"
+                    id="password"
+                    name="password"
+                    placeholder="Enter your password"
+                    required
+                >
+            </div>
+
+            <button type="submit" class="auth-submit">
+                Login
+            </button>
+
+        </form>
+
+        <div class="auth-footer">
+            <p>
+                Don't have an account?
+                <a href="{{ url_for('register') }}">Create Account</a>
+            </p>
+        </div>
+
+    </div>
+
+</section>
+
+{% endblock %}

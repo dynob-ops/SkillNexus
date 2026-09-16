@@ -1,0 +1,464 @@
+{% extends "base.html" %}
+
+{% block title %}My Profile - SkillNexus{% endblock %}
+
+{% block content %}
+
+<section class="page-header">
+
+    <div class="page-header-content">
+
+        <p class="hero-tag">
+            YOUR SKILLNEXUS PROFILE
+        </p>
+
+        <h1>
+            Your <span>Profile</span>
+        </h1>
+
+        <p>
+            View your account details, education and career preferences.
+        </p>
+
+    </div>
+
+</section>
+
+
+<section class="profile-page">
+
+    <div class="profile-main-card">
+
+        <div class="profile-card-top">
+
+            <div class="profile-avatar">
+                {% if profile and profile.name %}
+                    {{ profile.name[0]|upper }}
+                {% else %}
+                    U
+                {% endif %}
+            </div>
+
+            <div class="profile-heading">
+
+                <span class="mini-label">
+                    SKILLNEXUS MEMBER
+                </span>
+
+                <h2>
+                    {{ profile.name if profile else "User" }}
+                </h2>
+
+                <p>
+                    {{ profile.email if profile else "Email not available" }}
+                </p>
+
+            </div>
+
+            <div class="profile-active-badge">
+                <span></span>
+                Active
+            </div>
+
+        </div>
+
+
+        <div class="profile-divider"></div>
+
+
+        <div class="profile-section">
+
+            <div class="profile-section-heading">
+
+                <div>
+
+                    <span class="mini-label">
+                        ACCOUNT INFORMATION
+                    </span>
+
+                    <h3>
+                        Personal Details
+                    </h3>
+
+                </div>
+
+                <div class="profile-section-icon">
+                    👤
+                </div>
+
+            </div>
+
+
+            <div class="profile-info-grid">
+
+                <div class="profile-info-item">
+
+                    <span class="info-label">
+                        Full Name
+                    </span>
+
+                    <strong>
+                        {{ profile.name if profile and profile.name else "Not available" }}
+                    </strong>
+
+                </div>
+
+
+                <div class="profile-info-item">
+
+                    <span class="info-label">
+                        Email Address
+                    </span>
+
+                    <strong>
+                        {{ profile.email if profile and profile.email else "Not available" }}
+                    </strong>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <div class="profile-divider"></div>
+
+
+        <div class="profile-section">
+
+            <div class="profile-section-heading">
+
+                <div>
+
+                    <span class="mini-label">
+                        EDUCATION
+                    </span>
+
+                    <h3>
+                        Academic Profile
+                    </h3>
+
+                </div>
+
+                <div class="profile-section-icon">
+                    🎓
+                </div>
+
+            </div>
+
+
+            <div class="profile-info-grid">
+
+                <div class="profile-info-item">
+
+                    <span class="info-label">
+                        College
+                    </span>
+
+                    <strong>
+                        {{ profile.college if profile and profile.college else "Not added" }}
+                    </strong>
+
+                </div>
+
+
+                <div class="profile-info-item">
+
+                    <span class="info-label">
+                        Degree
+                    </span>
+
+                    <strong>
+                        {{ profile.degree if profile and profile.degree else "Not added" }}
+                    </strong>
+
+                </div>
+
+
+                <div class="profile-info-item">
+
+                    <span class="info-label">
+                        Graduation Year
+                    </span>
+
+                    <strong>
+                        {{ profile.graduation_year if profile and profile.graduation_year else "Not added" }}
+                    </strong>
+
+                </div>
+
+
+                <div class="profile-info-item">
+
+                    <span class="info-label">
+                        Interests
+                    </span>
+
+                    <strong>
+                        {{ profile.interests if profile and profile.interests else "Not added" }}
+                    </strong>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <div class="profile-divider"></div>
+
+
+        <div class="profile-section">
+
+            <div class="profile-section-heading">
+
+                <div>
+
+                    <span class="mini-label">
+                        CAREER PREFERENCES
+                    </span>
+
+                    <h3>
+                        Career Profile
+                    </h3>
+
+                </div>
+
+                <div class="profile-section-icon">
+                    🎯
+                </div>
+
+            </div>
+
+
+            <div class="career-profile-box">
+
+                <div class="career-profile-icon">
+                    ✦
+                </div>
+
+
+                <div class="career-profile-content">
+
+                    <span class="info-label">
+                        TARGET CAREER
+                    </span>
+
+                    {% if profile and profile.career_name %}
+
+                        <h3>
+                            {{ profile.career_name }}
+                        </h3>
+
+                        <p>
+                            Your current career target used for
+                            SkillNexus readiness and skill analysis.
+                        </p>
+
+                    {% else %}
+
+                        <h3>
+                            No target career selected
+                        </h3>
+
+                        <p>
+                            Select a target career from the Home page
+                            to begin your career analysis.
+                        </p>
+
+                    {% endif %}
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <div class="profile-actions">
+
+            <a
+                href="{{ url_for('edit_profile') }}"
+                class="secondary-btn"
+            >
+                Edit Profile
+                <span>✎</span>
+            </a>
+
+
+            {% if profile and profile.target_career_id %}
+
+                <a
+                    href="{{ url_for('skill_gap', career_id=profile.target_career_id) }}"
+                    class="secondary-btn"
+                >
+                    View Skill Gaps
+                    <span>→</span>
+                </a>
+
+
+                <a
+                    href="{{ url_for('dashboard') }}"
+                    class="primary-btn"
+                >
+                    View Dashboard
+                    <span>→</span>
+                </a>
+
+            {% else %}
+
+                <a
+                    href="{{ url_for('home') }}"
+                    class="primary-btn"
+                >
+                    Choose Target Career
+                    <span>→</span>
+                </a>
+
+            {% endif %}
+
+        </div>
+
+    </div>
+
+
+    <div class="profile-side-card">
+
+        <span class="mini-label">
+            YOUR JOURNEY
+        </span>
+
+        <h3>
+            Keep building your
+            <span>future.</span>
+        </h3>
+
+        <p>
+            SkillNexus connects your education, skills and
+            career goals in one place.
+        </p>
+
+
+        <div class="journey-items">
+
+            <a
+                href="{{ url_for('skills') }}"
+                class="journey-item"
+            >
+
+                <div class="journey-icon">
+                    ✦
+                </div>
+
+                <div>
+
+                    <strong>
+                        My Skills
+                    </strong>
+
+                    <small>
+                        Manage your skill levels
+                    </small>
+
+                </div>
+
+                <span class="journey-arrow">
+                    →
+                </span>
+
+            </a>
+
+
+            <a
+                href="{{ url_for('progress') }}"
+                class="journey-item"
+            >
+
+                <div class="journey-icon">
+                    ◈
+                </div>
+
+                <div>
+
+                    <strong>
+                        My Progress
+                    </strong>
+
+                    <small>
+                        Track your career readiness
+                    </small>
+
+                </div>
+
+                <span class="journey-arrow">
+                    →
+                </span>
+
+            </a>
+
+
+            <a
+                href="{{ url_for('roadmap') }}"
+                class="journey-item"
+            >
+
+                <div class="journey-icon">
+                    ⌁
+                </div>
+
+                <div>
+
+                    <strong>
+                        My Roadmap
+                    </strong>
+
+                    <small>
+                        See what to learn next
+                    </small>
+
+                </div>
+
+                <span class="journey-arrow">
+                    →
+                </span>
+
+            </a>
+
+        </div>
+
+
+        <div class="profile-side-footer">
+
+            <span class="status-dot"></span>
+
+            Profile connected to SkillNexus
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<section class="profile-bottom">
+
+    <div class="profile-bottom-content">
+
+        <span class="mini-label">
+            SKILLNEXUS
+        </span>
+
+        <h2>
+            Your profile is the starting point.
+        </h2>
+
+        <p>
+            Add your education, skills and career goal
+            to build your personalized career path.
+        </p>
+
+    </div>
+
+</section>
+
+{% endblock %}

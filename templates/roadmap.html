@@ -1,0 +1,219 @@
+{% extends "base.html" %}
+
+{% block title %}Learning Roadmap - SkillNexus{% endblock %}
+
+{% block content %}
+
+<section class="dashboard">
+
+    <div class="dashboard-header">
+
+        <div>
+
+            <p class="hero-tag">LEARNING ROADMAP</p>
+
+            {% if career %}
+
+                <h1>{{ career.career_name }}</h1>
+
+                <p>
+                    A personalized learning path based on the skills
+                    required for your target career.
+                </p>
+
+            {% else %}
+
+                <h1>Your Learning Roadmap</h1>
+
+                <p>
+                    Select a target career in your profile to build
+                    your personalized roadmap.
+                </p>
+
+            {% endif %}
+
+        </div>
+
+        <a href="{{ url_for('profile') }}" class="small-btn">
+            My Profile
+        </a>
+
+    </div>
+
+
+    {% if career %}
+
+        <div class="dashboard-card">
+
+            <div class="card-title">
+
+                <div>
+
+                    <p class="hero-tag">YOUR TARGET</p>
+
+                    <h2>{{ career.career_name }}</h2>
+
+                </div>
+
+                <a
+                    href="{{ url_for('skill_gap', career_id=career.career_id) }}"
+                    class="small-btn"
+                >
+                    View Skill Gap
+                </a>
+
+            </div>
+
+        </div>
+
+
+        {% if roadmap_skills %}
+
+            <div class="dashboard-card">
+
+                <div class="card-title">
+
+                    <div>
+
+                        <p class="hero-tag">YOUR LEARNING PATH</p>
+
+                        <h2>Skills to Develop</h2>
+
+                    </div>
+
+                </div>
+
+
+                <div class="roadmap-preview">
+
+                    {% set step = 1 %}
+
+                    {% for skill in roadmap_skills %}
+
+                        {% if skill.gap > 0 %}
+
+                            <div class="roadmap-item">
+
+                                <span>
+                                    {{ "%02d"|format(loop.index) }}
+                                </span>
+
+                                <div>
+
+                                    <h3>
+                                        {{ skill.skill_name }}
+                                    </h3>
+
+                                    <p>
+                                        {{ skill.category }}
+                                    </p>
+
+                                    <p>
+                                        Your Level:
+                                        {% if skill.user_level == 0 %}
+                                            Not Added
+                                        {% else %}
+                                            {{ skill.user_level }}/5
+                                        {% endif %}
+                                        &nbsp; | &nbsp;
+                                        Required:
+                                        {{ skill.required_level }}/5
+                                    </p>
+
+                                    <p class="skill-warning">
+                                        Improve by {{ skill.gap }} level(s)
+                                    </p>
+
+                                </div>
+
+                            </div>
+
+                            {% set step = step + 1 %}
+
+                        {% endif %}
+
+                    {% endfor %}
+
+                </div>
+
+            </div>
+
+
+            <div class="dashboard-card">
+
+                <p class="hero-tag">LEARNING ORDER</p>
+
+                <h2>How to use your roadmap</h2>
+
+                <p>
+                    Start with the skills where you have the biggest gap.
+                    Improve them gradually and update your skill
+                    proficiency in SkillNexus as you learn.
+                </p>
+
+                <a href="{{ url_for('skills') }}" class="btn">
+                    Update My Skills
+                </a>
+
+            </div>
+
+        {% else %}
+
+            <div class="dashboard-card">
+
+                <div class="empty-state">
+
+                    <div class="empty-icon">✓</div>
+
+                    <h3>
+                        No skill gaps found
+                    </h3>
+
+                    <p>
+                        You currently meet all the required skill
+                        levels for this career.
+                    </p>
+
+                    <a
+                        href="{{ url_for('skill_gap', career_id=career.career_id) }}"
+                        class="btn"
+                    >
+                        View Skill Analysis
+                    </a>
+
+                </div>
+
+            </div>
+
+        {% endif %}
+
+    {% else %}
+
+        <div class="dashboard-card">
+
+            <div class="empty-state">
+
+                <div class="empty-icon">→</div>
+
+                <h3>
+                    No target career selected
+                </h3>
+
+                <p>
+                    Select a target career in your profile first.
+                    SkillNexus will then create your learning roadmap.
+                </p>
+
+                <a href="{{ url_for('profile') }}" class="btn">
+                    Select Target Career
+                </a>
+
+            </div>
+
+        </div>
+
+    {% endif %}
+
+</section>
+
+{% endblock %}

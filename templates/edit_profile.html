@@ -1,0 +1,199 @@
+{% extends "base.html" %}
+
+{% block title %}Edit Profile - SkillNexus{% endblock %}
+
+{% block content %}
+
+<section class="page-header">
+
+    <div class="page-header-content">
+
+        <p class="hero-tag">
+            PROFILE SETTINGS
+        </p>
+
+        <h1>
+            Edit Your <span>Profile</span>
+        </h1>
+
+        <p>
+            Keep your education and personal information up to date.
+        </p>
+
+    </div>
+
+</section>
+
+
+<section class="edit-profile-page">
+
+    <div class="edit-profile-card">
+
+        <form method="POST">
+
+
+            <div class="edit-section">
+
+                <span class="mini-label">
+                    ACCOUNT INFORMATION
+                </span>
+
+                <h2>
+                    Personal Details
+                </h2>
+
+
+                <div class="edit-form-grid">
+
+                    <div class="form-group">
+
+                        <label>
+                            Full Name
+                        </label>
+
+                        <input
+                            type="text"
+                            name="name"
+                            value="{{ profile.name if profile and profile.name else '' }}"
+                            placeholder="Enter your full name"
+                            required
+                        >
+
+                    </div>
+
+
+                    <div class="form-group">
+
+                        <label>
+                            Email Address
+                        </label>
+
+                        <input
+                            type="email"
+                            value="{{ profile.email if profile and profile.email else '' }}"
+                            disabled
+                        >
+
+                        <small>
+                            Email cannot be changed.
+                        </small>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <div class="profile-divider"></div>
+
+
+            <div class="edit-section">
+
+                <span class="mini-label">
+                    EDUCATION
+                </span>
+
+                <h2>
+                    Academic Details
+                </h2>
+
+
+                <div class="edit-form-grid">
+
+                    <div class="form-group">
+
+                        <label>
+                            College
+                        </label>
+
+                        <input
+                            type="text"
+                            name="college"
+                            value="{{ profile.college if profile and profile.college else '' }}"
+                            placeholder="Enter your college"
+                        >
+
+                    </div>
+
+
+                    <div class="form-group">
+
+                        <label>
+                            Degree
+                        </label>
+
+                        <input
+                            type="text"
+                            name="degree"
+                            value="{{ profile.degree if profile and profile.degree else '' }}"
+                            placeholder="e.g. Bachelor of Computer Science"
+                        >
+
+                    </div>
+
+
+                    <div class="form-group">
+
+                        <label>
+                            Graduation Year
+                        </label>
+
+                        <input
+                            type="number"
+                            name="graduation_year"
+                            value="{{ profile.graduation_year if profile and profile.graduation_year else '' }}"
+                            placeholder="2027"
+                            min="2020"
+                            max="2100"
+                        >
+
+                    </div>
+
+
+                    <div class="form-group">
+
+                        <label>
+                            Interests
+                        </label>
+
+                        <input
+                            type="text"
+                            name="interests"
+                            value="{{ profile.interests if profile and profile.interests else '' }}"
+                            placeholder="AI, Web Development, Cloud..."
+                        >
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <div class="edit-profile-actions">
+
+                <a
+                    href="{{ url_for('profile') }}"
+                    class="secondary-btn"
+                >
+                    Cancel
+                </a>
+
+                <button
+                    type="submit"
+                    class="primary-btn"
+                >
+                    Save Changes
+                    <span>→</span>
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</section>
+
+{% endblock %}

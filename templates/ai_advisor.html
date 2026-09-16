@@ -1,0 +1,242 @@
+{% extends "base.html" %}
+
+{% block title %}AI Advisor - SkillNexus{% endblock %}
+
+{% block content %}
+
+<section class="dashboard">
+
+    <div class="dashboard-header">
+
+        <div>
+
+            <p class="hero-tag">AI ADVISOR</p>
+
+            <h1>Your Career Advisor</h1>
+
+            <p>
+                Get personalized guidance based on your
+                skills and career goal.
+            </p>
+
+        </div>
+
+        <a href="{{ url_for('dashboard') }}" class="small-btn">
+            Dashboard
+        </a>
+
+    </div>
+
+
+    {% if career %}
+
+        <div class="dashboard-card">
+
+            <p class="hero-tag">TARGET CAREER</p>
+
+            <h2>
+                {{ career.career_name }}
+            </h2>
+
+            <p>
+                Your advice is based on your selected career
+                and current skill profile.
+            </p>
+
+        </div>
+
+
+        <div class="dashboard-card">
+
+            <p class="hero-tag">ASK SKILLNEXUS</p>
+
+            <h2>
+                What do you want to know?
+            </h2>
+
+            <form
+                action="{{ url_for('ai_advisor') }}"
+                method="POST"
+            >
+
+                <div class="form-group">
+
+                    <label for="question">
+                        Your Question
+                    </label>
+
+                    <textarea
+                        id="question"
+                        name="question"
+                        rows="4"
+                        placeholder="e.g. What skill should I improve first?"
+                        required
+                    ></textarea>
+
+                </div>
+
+                <button type="submit" class="btn">
+                    Get Advice
+                </button>
+
+            </form>
+
+        </div>
+
+
+        {% if answer %}
+
+            <div class="dashboard-card">
+
+                <p class="hero-tag">SKILLNEXUS ADVICE</p>
+
+                <h2>
+                    Your Recommendation
+                </h2>
+
+                <p>
+                    {{ answer }}
+                </p>
+
+            </div>
+
+        {% endif %}
+
+
+        <div class="dashboard-card">
+
+            <p class="hero-tag">SKILL GAPS</p>
+
+            <h2>
+                Skills You Should Improve
+            </h2>
+
+
+            {% if skill_gaps %}
+
+                <div class="skill-list">
+
+                    {% for skill in skill_gaps %}
+
+                        {% if skill.gap > 0 %}
+
+                            <div class="saved-skill">
+
+                                <div>
+
+                                    <h3>
+                                        {{ skill.skill_name }}
+                                    </h3>
+
+                                    <p>
+                                        {{ skill.category }}
+                                    </p>
+
+                                </div>
+
+                                <div class="skill-level">
+
+                                    <span>
+                                        Your Level:
+                                        {{ skill.user_level }}/5
+                                    </span>
+
+                                    <br>
+
+                                    <span>
+                                        Required:
+                                        {{ skill.required_level }}/5
+                                    </span>
+
+                                    <p class="skill-warning">
+                                        Improve by
+                                        {{ skill.gap }}
+                                        level(s)
+                                    </p>
+
+                                </div>
+
+                            </div>
+
+                        {% endif %}
+
+                    {% endfor %}
+
+                </div>
+
+            {% else %}
+
+                <div class="empty-state">
+
+                    <h3>
+                        No skill gaps found
+                    </h3>
+
+                    <p>
+                        Your current skills match all available
+                        career requirements.
+                    </p>
+
+                </div>
+
+            {% endif %}
+
+        </div>
+
+
+        <div class="dashboard-card">
+
+            <p class="hero-tag">QUICK ACTIONS</p>
+
+            <h2>
+                Continue Your Career Journey
+            </h2>
+
+            <p>
+                Use your skill gap and roadmap to keep improving
+                your career readiness.
+            </p>
+
+            <a href="{{ url_for('skill_gap', career_id=career.career_id) }}"
+               class="btn">
+                View Skill Gap
+            </a>
+
+            <a href="{{ url_for('roadmap') }}"
+               class="small-btn">
+                View Roadmap
+            </a>
+
+        </div>
+
+
+    {% else %}
+
+        <div class="dashboard-card">
+
+            <div class="empty-state">
+
+                <div class="empty-icon">→</div>
+
+                <h3>
+                    No target career selected
+                </h3>
+
+                <p>
+                    Select a target career in your profile
+                    before using the AI Advisor.
+                </p>
+
+                <a href="{{ url_for('profile') }}" class="btn">
+                    Select Target Career
+                </a>
+
+            </div>
+
+        </div>
+
+    {% endif %}
+
+</section>
+
+{% endblock %}

@@ -1,0 +1,328 @@
+{% extends "base.html" %}
+
+{% block title %}Job Match - SkillNexus{% endblock %}
+
+{% block content %}
+
+<section class="dashboard">
+
+    <div class="dashboard-header">
+
+        <div>
+
+            <p class="hero-tag">JOB MATCH</p>
+
+            {% if career %}
+
+                <h1>{{ career.career_name }}</h1>
+
+                <p>
+                    See how well your current skills match
+                    your selected career.
+                </p>
+
+            {% else %}
+
+                <h1>Job Match</h1>
+
+                <p>
+                    Select a target career to check your job match.
+                </p>
+
+            {% endif %}
+
+        </div>
+
+        <a href="{{ url_for('careers') }}" class="small-btn">
+            Explore Careers
+        </a>
+
+    </div>
+
+
+    {% if career %}
+
+        <!-- Match Score -->
+
+        <div class="dashboard-stats">
+
+            <div class="stat-card">
+
+                <p>Job Match Score</p>
+
+                <h2>{{ match_score }}%</h2>
+
+                <span>
+                    Based on your current skills
+                </span>
+
+            </div>
+
+
+            <div class="stat-card">
+
+                <p>Skills Matched</p>
+
+                <h2>{{ matched_count }}</h2>
+
+                <span>
+                    Requirements completed
+                </span>
+
+            </div>
+
+
+            <div class="stat-card">
+
+                <p>Total Requirements</p>
+
+                <h2>{{ total_skills }}</h2>
+
+                <span>
+                    Career skill requirements
+                </span>
+
+            </div>
+
+        </div>
+
+
+        <!-- Matched Skills -->
+
+        <div class="dashboard-card">
+
+            <div class="card-title">
+
+                <div>
+
+                    <p class="hero-tag">MATCHED SKILLS</p>
+
+                    <h2>
+                        Skills You Already Have
+                    </h2>
+
+                </div>
+
+            </div>
+
+
+            {% if matched_skills %}
+
+                <div class="skill-list">
+
+                    {% for skill in matched_skills %}
+
+                        <div class="saved-skill">
+
+                            <div>
+
+                                <h3>
+                                    {{ skill.skill_name }}
+                                </h3>
+
+                                <p>
+                                    {{ skill.category }}
+                                </p>
+
+                            </div>
+
+
+                            <div class="skill-level">
+
+                                <span>
+                                    Your Level:
+                                    {{ skill.user_level }}/5
+                                </span>
+
+                                <br>
+
+                                <span>
+                                    Required:
+                                    {{ skill.required_level }}/5
+                                </span>
+
+                                <p class="skill-good">
+                                    ✓ Requirement met
+                                </p>
+
+                            </div>
+
+                        </div>
+
+                    {% endfor %}
+
+                </div>
+
+            {% else %}
+
+                <div class="empty-state">
+
+                    <h3>
+                        No skills matched yet
+                    </h3>
+
+                    <p>
+                        Add skills to your profile to improve
+                        your job match score.
+                    </p>
+
+                </div>
+
+            {% endif %}
+
+        </div>
+
+
+        <!-- Missing Skills -->
+
+        <div class="dashboard-card">
+
+            <div class="card-title">
+
+                <div>
+
+                    <p class="hero-tag">SKILLS TO IMPROVE</p>
+
+                    <h2>
+                        Improve Your Job Match
+                    </h2>
+
+                </div>
+
+            </div>
+
+
+            {% if missing_skills %}
+
+                <div class="skill-list">
+
+                    {% for skill in missing_skills %}
+
+                        <div class="saved-skill">
+
+                            <div>
+
+                                <h3>
+                                    {{ skill.skill_name }}
+                                </h3>
+
+                                <p>
+                                    {{ skill.category }}
+                                </p>
+
+                            </div>
+
+
+                            <div class="skill-level">
+
+                                <span>
+                                    Your Level:
+
+                                    {% if skill.user_level == 0 %}
+
+                                        Not Added
+
+                                    {% else %}
+
+                                        {{ skill.user_level }}/5
+
+                                    {% endif %}
+
+                                </span>
+
+                                <br>
+
+                                <span>
+                                    Required:
+                                    {{ skill.required_level }}/5
+                                </span>
+
+
+                                <p class="skill-warning">
+
+                                    Improve by
+                                    {{ skill.gap }}
+                                    level(s)
+
+                                </p>
+
+                            </div>
+
+                        </div>
+
+                    {% endfor %}
+
+                </div>
+
+            {% else %}
+
+                <div class="empty-state">
+
+                    <h3>
+                        Excellent!
+                    </h3>
+
+                    <p>
+                        You currently meet all the skill
+                        requirements for this career.
+                    </p>
+
+                </div>
+
+            {% endif %}
+
+        </div>
+
+
+        <!-- Next Step -->
+
+        <div class="dashboard-card">
+
+            <p class="hero-tag">NEXT STEP</p>
+
+            <h2>
+                Improve Your Career Readiness
+            </h2>
+
+            <p>
+                Continue improving the skills you are missing
+                to increase your job match score.
+            </p>
+
+            <a href="{{ url_for('skills') }}" class="btn">
+                Update My Skills
+            </a>
+
+        </div>
+
+
+    {% else %}
+
+        <div class="dashboard-card">
+
+            <div class="empty-state">
+
+                <div class="empty-icon">→</div>
+
+                <h3>
+                    No target career selected
+                </h3>
+
+                <p>
+                    Select a target career in your profile
+                    before checking your job match.
+                </p>
+
+                <a href="{{ url_for('profile') }}" class="btn">
+                    Select Target Career
+                </a>
+
+            </div>
+
+        </div>
+
+    {% endif %}
+
+</section>
+
+{% endblock %}

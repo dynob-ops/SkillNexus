@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>
+        {% block title %}SkillNexus{% endblock %}
+    </title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+</head>
+
+
+<body>
+
+    <nav class="navbar">
+
+
+        <!-- LOGO -->
+
+        <div class="logo">
+
+            <a href="{{ url_for('home') }}">
+                SkillNexus
+            </a>
+
+        </div>
+
+
+        <!-- NAVIGATION -->
+
+        <div class="nav-links">
+
+            <a href="{{ url_for('home') }}">
+                Home
+            </a>
+
+
+            {% if session.get("user_id") %}
+
+                <a href="{{ url_for('dashboard') }}">
+                    Dashboard
+                </a>
+
+                <a href="{{ url_for('skills') }}">
+                    Skills
+                </a>
+
+                <a href="{{ url_for('careers') }}">
+                    Careers
+                </a>
+
+                <a href="{{ url_for('progress') }}">
+                    Progress
+                </a>
+
+                <a href="{{ url_for('ai_advisor') }}">
+                    AI Advisor
+                </a>
+                
+                <a href="{{ url_for('resume_analyzer') }}">
+                    Resume Analyzer
+                </a>
+
+            {% endif %}
+
+        </div>
+
+
+        <!-- RIGHT SIDE -->
+
+        <div class="nav-buttons">
+
+            {% if session.get("user_id") %}
+
+
+                <!-- PROFILE BUTTON -->
+
+                <a href="{{ url_for('profile') }}"
+                   class="nav-profile-button">
+
+                    <div class="nav-profile-avatar">
+
+                        {{ session.get("user_name", "U")[0]|upper }}
+
+                    </div>
+
+
+                    <div class="nav-profile-info">
+
+                        <span class="nav-profile-greeting">
+                            Hi,
+                        </span>
+
+                        <strong>
+                            {{ session.get("user_name", "User") }}
+                        </strong>
+
+                    </div>
+
+
+                    <span class="nav-profile-arrow">
+                        ↓
+                    </span>
+
+                </a>
+
+
+                <!-- LOGOUT -->
+
+                <a href="{{ url_for('logout') }}"
+                   class="login-btn">
+
+                    Logout
+
+                </a>
+
+
+            {% else %}
+
+
+                <a href="{{ url_for('login') }}"
+                   class="login-btn">
+
+                    Login
+
+                </a>
+
+
+                <a href="{{ url_for('register') }}"
+                   class="signup-btn">
+
+                    Get Started
+
+                </a>
+
+
+            {% endif %}
+
+        </div>
+
+    </nav>
+
+
+    <!-- PAGE CONTENT -->
+
+    <main>
+
+        {% block content %}
+
+        {% endblock %}
+
+    </main>
+
+
+    <!-- FOOTER -->
+
+    <footer>
+
+        <p>
+
+            © 2026 SkillNexus.
+            Discover your skills. Build your future.
+
+        </p>
+
+    </footer>
+
+
+</body>
+
+</html>

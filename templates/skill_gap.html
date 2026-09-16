@@ -1,0 +1,229 @@
+{% extends "base.html" %}
+
+{% block title %}Skill Gap - SkillNexus{% endblock %}
+
+{% block content %}
+
+<section class="dashboard">
+
+    <div class="dashboard-header">
+
+        <div>
+            <p class="hero-tag">SKILL GAP ANALYSIS</p>
+
+            <h1>{{ career.career_name }}</h1>
+
+            <p>
+                Compare your current skills with the skills required
+                for this career.
+            </p>
+        </div>
+
+        <a
+            href="{{ url_for('career_details', career_id=career.id) }}"
+            class="small-btn"
+        >
+            Back to Career
+        </a>
+
+    </div>
+
+
+    <div class="dashboard-card">
+
+        <div class="card-title">
+
+            <div>
+                <p class="hero-tag">YOUR ANALYSIS</p>
+                <h2>Career Readiness</h2>
+            </div>
+
+        </div>
+
+
+        <div class="dashboard-stats">
+
+            <div class="stat-card">
+
+                <p>Readiness Score</p>
+
+                <h2>{{ readiness_score }}%</h2>
+
+                {% if readiness_score >= 80 %}
+
+                    <span>Good preparation</span>
+
+                {% elif readiness_score >= 50 %}
+
+                    <span>Keep improving</span>
+
+                {% else %}
+
+                    <span>More skills needed</span>
+
+                {% endif %}
+
+            </div>
+
+
+            <div class="stat-card">
+
+                <p>Skills Required</p>
+
+                <h2>{{ skill_gap|length }}</h2>
+
+                <span>For this career</span>
+
+            </div>
+
+
+            <div class="stat-card">
+
+                <p>Skills to Improve</p>
+
+                <h2>
+                    {{ skill_gap|selectattr("gap", "gt", 0)|list|length }}
+                </h2>
+
+                <span>Need improvement</span>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <div class="dashboard-card">
+
+        <div class="card-title">
+
+            <div>
+                <p class="hero-tag">SKILL COMPARISON</p>
+                <h2>Your Skills vs Requirements</h2>
+            </div>
+
+        </div>
+
+
+        {% if skill_gap %}
+
+            <div class="skill-list">
+
+                {% for skill in skill_gap %}
+
+                <div class="saved-skill">
+
+                    <div>
+
+                        <h3>
+                            {{ skill.skill_name }}
+                        </h3>
+
+                        <p>
+                            {{ skill.category }}
+                        </p>
+
+                    </div>
+
+
+                    <div class="skill-level">
+
+                        <span>
+                            Your Level:
+
+                            {% if skill.user_level == 0 %}
+
+                                Not Added
+
+                            {% else %}
+
+                                {{ skill.user_level }}/5
+
+                            {% endif %}
+
+                        </span>
+
+                        <br>
+
+                        <span>
+                            Required:
+                            {{ skill.required_level }}/5
+                        </span>
+
+
+                        <div class="skill-bar">
+
+                            <div
+                                class="skill-progress level-{{ skill.user_level }}">
+                            </div>
+
+                        </div>
+
+
+                        {% if skill.gap == 0 %}
+
+                            <p class="skill-good">
+                                ✓ Skill requirement met
+                            </p>
+
+                        {% else %}
+
+                            <p class="skill-warning">
+                                Improve by {{ skill.gap }} level(s)
+                            </p>
+
+                        {% endif %}
+
+                    </div>
+
+                </div>
+
+                {% endfor %}
+
+            </div>
+
+        {% else %}
+
+            <div class="empty-state">
+
+                <h3>
+                    No skill requirements found
+                </h3>
+
+                <p>
+                    This career does not have any required skills yet.
+                </p>
+
+            </div>
+
+        {% endif %}
+
+    </div>
+
+
+    <div class="dashboard-card">
+
+        <p class="hero-tag">NEXT STEP</p>
+
+        <h2>
+            Build Your Career Readiness
+        </h2>
+
+        <p>
+            Improve the skills where you have a gap and keep
+            building your profile.
+        </p>
+
+        <a
+            href="{{ url_for('skills') }}"
+            class="btn"
+        >
+            Update My Skills
+        </a>
+
+    </div>
+
+</section>
+
+{% endblock %}

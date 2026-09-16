@@ -1,0 +1,128 @@
+{% extends "base.html" %}
+
+{% block title %}{{ career.career_name }} - SkillNexus{% endblock %}
+
+{% block content %}
+
+<section class="dashboard">
+
+    <div class="dashboard-header">
+
+        <div>
+            <p class="hero-tag">CAREER PATH</p>
+
+            <h1>{{ career.career_name }}</h1>
+
+            <p>
+                {{ career.description }}
+            </p>
+        </div>
+
+        <a href="{{ url_for('careers') }}" class="small-btn">
+            Back to Careers
+        </a>
+
+    </div>
+
+
+    <div class="dashboard-card">
+
+        <div class="card-title">
+            <div>
+                <p class="hero-tag">REQUIRED SKILLS</p>
+                <h2>Skills You Need</h2>
+            </div>
+        </div>
+
+
+        {% if career_skills %}
+
+            <div class="skill-list">
+
+                {% for skill in career_skills %}
+
+                <div class="saved-skill">
+
+                    <div>
+                        <h3>
+                            {{ skill.skill_name }}
+                        </h3>
+
+                        <p>
+                            {{ skill.category }}
+                        </p>
+                    </div>
+
+                    <div class="skill-level">
+
+                        <span>
+                            Required Level: {{ skill.required_level }}/5
+                        </span>
+
+                        <div class="skill-bar">
+
+                            <div
+                                class="skill-progress level-{{ skill.required_level }}">
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+                {% endfor %}
+
+            </div>
+
+        {% else %}
+
+            <div class="empty-state">
+
+                <div class="empty-icon">
+                    +
+                </div>
+
+                <h3>
+                    Skills not added yet
+                </h3>
+
+                <p>
+                    Required skills for this career will appear here.
+                </p>
+
+            </div>
+
+        {% endif %}
+
+    </div>
+
+
+    <div class="ai-dashboard-card">
+
+        <div>
+            <p class="hero-tag">CAREER ANALYSIS</p>
+
+            <h2>
+                Check your career readiness
+            </h2>
+
+            <p>
+                SkillNexus can compare your current skills with
+                the requirements of this career and identify
+                areas you need to improve.
+            </p>
+        </div>
+
+        <a
+            href="{{ url_for('skill_gap', career_id=career.id) }}"
+            class="btn"
+        >
+            Check Skill Gap
+        </a>
+
+    </div>
+
+</section>
+
+{% endblock %}
