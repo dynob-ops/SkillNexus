@@ -1,24 +1,21 @@
+
 {% extends "base.html" %}
 
 {% block title %}AI Advisor - SkillNexus{% endblock %}
 
 {% block content %}
 
-<section class="dashboard">
+<section class="dashboard ai-advisor-page">
 
     <div class="dashboard-header">
 
         <div>
-
             <p class="hero-tag">AI ADVISOR</p>
-
             <h1>Your Career Advisor</h1>
-
             <p>
                 Get personalized guidance based on your
                 skills and career goal.
             </p>
-
         </div>
 
         <a href="{{ url_for('dashboard') }}" class="small-btn">
@@ -27,184 +24,412 @@
 
     </div>
 
-
     {% if career %}
 
-        <div class="dashboard-card">
+        <!-- TARGET CAREER -->
 
-            <p class="hero-tag">TARGET CAREER</p>
+        <div class="ai-career-banner">
 
-            <h2>
-                {{ career.career_name }}
-            </h2>
+            <div class="ai-career-icon">✦</div>
 
-            <p>
-                Your advice is based on your selected career
-                and current skill profile.
-            </p>
+            <div>
+                <span>YOUR SELECTED CAREER</span>
+                <h2>{{ career.career_name }}</h2>
+                <p>
+                    Your AI mentor uses your career goal and
+                    skill profile to provide personalized guidance.
+                </p>
+            </div>
+
+            <div class="ai-career-status">
+                <span class="ai-status-dot"></span>
+                PERSONALIZED
+            </div>
 
         </div>
 
 
-        <div class="dashboard-card">
+        <!-- ASK SKILLNEXUS AI -->
 
-            <p class="hero-tag">ASK SKILLNEXUS</p>
+        <div class="ai-ask-card">
 
-            <h2>
-                What do you want to know?
-            </h2>
+            <div class="ai-glow ai-glow-one"></div>
+            <div class="ai-glow ai-glow-two"></div>
 
-            <form
-                action="{{ url_for('ai_advisor') }}"
-                method="POST"
-            >
+            <div class="ai-ask-content">
 
-                <div class="form-group">
+                <div class="ai-heading-row">
 
-                    <label for="question">
-                        Your Question
-                    </label>
+                    <div class="ai-main-icon">✧</div>
 
-                    <textarea
-                        id="question"
-                        name="question"
-                        rows="4"
-                        placeholder="e.g. What skill should I improve first?"
-                        required
-                    ></textarea>
+                    <span class="ai-powered-label">
+                        POWERED BY GEMINI AI
+                    </span>
 
                 </div>
 
-                <button type="submit" class="btn">
-                    Get Advice
-                </button>
+                <p class="ai-ask-eyebrow">
+                    YOUR PERSONAL AI CAREER MENTOR
+                </p>
 
-            </form>
+                <h2>
+                    Ask SkillNexus AI
+                </h2>
+
+                <p class="ai-ask-description">
+                    Have a question about your career, technical skills
+                    or learning journey? Ask anything and get guidance
+                    tailored to your goals.
+                </p>
+
+
+                <!-- SUGGESTED QUESTIONS -->
+
+                <div class="ai-suggestions">
+
+                    <span>TRY ASKING</span>
+
+                    <div class="ai-suggestion-list">
+
+                        <button type="button"
+                                class="ai-suggestion"
+                                data-question="What skill should I learn next for my target career?">
+                            <span>✦</span>
+                            What should I learn next?
+                        </button>
+
+                        <button type="button"
+                                class="ai-suggestion"
+                                data-question="How can I improve my career readiness?">
+                            <span>↗</span>
+                            Improve my career readiness
+                        </button>
+
+                        <button type="button"
+                                class="ai-suggestion"
+                                data-question="Suggest practical projects for my target career.">
+                            <span>⌘</span>
+                            Suggest projects
+                        </button>
+
+                        <button type="button"
+                                class="ai-suggestion"
+                                data-question="Create a step-by-step learning plan for my target career.">
+                            <span>☷</span>
+                            Create a learning plan
+                        </button>
+
+                    </div>
+
+                </div>
+
+
+                <!-- QUESTION FORM -->
+
+                <form action="{{ url_for('ai_advisor') }}"
+                      method="POST"
+                      id="aiQuestionForm">
+
+                    <label for="question">
+                        YOUR QUESTION
+                    </label>
+
+                    <div class="ai-input-wrapper">
+
+                        <textarea
+                            id="question"
+                            name="question"
+                            rows="4"
+                            placeholder="Ask anything about your career, skills, projects or learning path..."
+                            required
+                        ></textarea>
+
+                        <div class="ai-input-footer">
+
+                            <span>
+                                Be specific for better recommendations.
+                            </span>
+
+                            <button type="submit" class="ai-submit-button">
+                                <span>Generate AI Guidance</span>
+                                <span class="ai-submit-icon">➜</span>
+                            </button>
+
+                        </div>
+
+                    </div>
+
+                </form>
+
+                <div class="ai-privacy-note">
+                    <span>✧</span>
+                    Personalized guidance based on your career profile.
+                </div>
+
+            </div>
 
         </div>
 
 
-        {% if answer %}
+        <!-- AI CAREER MENTOR REPORT -->
 
-            <div class="dashboard-card">
+        {% if mentor_data %}
 
-                <p class="hero-tag">SKILLNEXUS ADVICE</p>
+        <section class="mentor-report">
 
-                <h2>
-                    Your Recommendation
-                </h2>
+            <div class="mentor-report-header">
+
+                <div>
+                    <span class="mentor-eyebrow">
+                        AI CAREER INTELLIGENCE
+                    </span>
+
+                    <h2>Your Personalized Learning Roadmap</h2>
+
+                    <p>
+                        {{ mentor_data.introduction }}
+                    </p>
+                </div>
+
+                <span class="mentor-live-badge">
+                    AI GENERATED
+                </span>
+
+            </div>
+
+
+            <!-- CAREER SUMMARY -->
+
+            <div class="mentor-summary">
+
+                <h3>✧ Your Career Direction</h3>
 
                 <p>
-                    {{ answer }}
+                    {{ mentor_data.roadmap_summary }}
                 </p>
 
             </div>
 
-        {% endif %}
+
+            <!-- LEARNING TOPICS -->
+
+            <div class="mentor-section-title">
+
+                <span>01 / LEARNING PRIORITIES</span>
+
+                <h3>Skills to Focus On</h3>
+
+                <p>
+                    Personalized learning topics based on
+                    your career profile.
+                </p>
+
+            </div>
 
 
-        <div class="dashboard-card">
+            <div class="mentor-topic-grid">
 
-            <p class="hero-tag">SKILL GAPS</p>
+                {% for topic in mentor_data.topics %}
 
-            <h2>
-                Skills You Should Improve
-            </h2>
+                <div class="mentor-topic-card">
 
+                    <div class="mentor-topic-top">
 
-            {% if skill_gaps %}
+                        <span class="mentor-topic-number">
+                            TOPIC {{ "%02d"|format(loop.index) }}
+                        </span>
 
-                <div class="skill-list">
+                        <span class="mentor-priority
+                            {% if topic.priority|lower == 'high' %}
+                                priority-high
+                            {% elif topic.priority|lower == 'medium' %}
+                                priority-medium
+                            {% else %}
+                                priority-low
+                            {% endif %}">
 
-                    {% for skill in skill_gaps %}
+                            {{ topic.priority }} Priority
 
-                        {% if skill.gap > 0 %}
+                        </span>
 
-                            <div class="saved-skill">
+                    </div>
 
-                                <div>
+                    <h3>{{ topic.title }}</h3>
 
-                                    <h3>
-                                        {{ skill.skill_name }}
-                                    </h3>
-
-                                    <p>
-                                        {{ skill.category }}
-                                    </p>
-
-                                </div>
-
-                                <div class="skill-level">
-
-                                    <span>
-                                        Your Level:
-                                        {{ skill.user_level }}/5
-                                    </span>
-
-                                    <br>
-
-                                    <span>
-                                        Required:
-                                        {{ skill.required_level }}/5
-                                    </span>
-
-                                    <p class="skill-warning">
-                                        Improve by
-                                        {{ skill.gap }}
-                                        level(s)
-                                    </p>
-
-                                </div>
-
-                            </div>
-
-                        {% endif %}
-
-                    {% endfor %}
-
-                </div>
-
-            {% else %}
-
-                <div class="empty-state">
-
-                    <h3>
-                        No skill gaps found
-                    </h3>
-
-                    <p>
-                        Your current skills match all available
-                        career requirements.
+                    <p class="mentor-topic-description">
+                        {{ topic.explanation }}
                     </p>
 
+                    <div class="mentor-current-level">
+
+                        <span>YOUR CURRENT LEVEL</span>
+
+                        <strong>
+                            {{ topic.current_level }}
+                        </strong>
+
+                    </div>
+
+                    <div class="mentor-learning">
+
+                        <h4>✧ Learning Roadmap</h4>
+
+                        <ol>
+                            {% for step in topic.learning_steps %}
+                                <li>{{ step }}</li>
+                            {% endfor %}
+                        </ol>
+
+                    </div>
+
+                    <div class="mentor-practice">
+
+                        <h4>⌘ Practice Task</h4>
+
+                        <p>
+                            {{ topic.practice_task }}
+                        </p>
+
+                    </div>
+
+                    {% if topic.related_project %}
+
+                    <div class="mentor-related-project">
+
+                        <span>RELATED PROJECT</span>
+
+                        <p>
+                            {{ topic.related_project }}
+                        </p>
+
+                    </div>
+
+                    {% endif %}
+
                 </div>
 
-            {% endif %}
+                {% else %}
+
+                <div class="empty-state">
+                    <h3>No learning topics available</h3>
+                    <p>Try asking the AI Mentor another question.</p>
+                </div>
+
+                {% endfor %}
+
+            </div>
+
+
+            <!-- RECOMMENDED PROJECTS -->
+
+            <div class="mentor-section-title">
+
+                <span>02 / BUILD YOUR PORTFOLIO</span>
+
+                <h3>Recommended Projects</h3>
+
+                <p>
+                    Turn your learning into practical
+                    development experience.
+                </p>
+
+            </div>
+
+
+            <div class="mentor-project-grid">
+
+                {% for project in mentor_data.projects %}
+
+                <div class="mentor-project-card">
+
+                    <div class="mentor-project-icon">⌘</div>
+
+                    <span class="mentor-project-number">
+                        PROJECT {{ "%02d"|format(loop.index) }}
+                    </span>
+
+                    <h3>{{ project.title }}</h3>
+
+                    <p>
+                        {{ project.description }}
+                    </p>
+
+                    <div class="mentor-tech">
+
+                        <span>TECHNOLOGIES</span>
+
+                        <p>
+                            {{ project.technologies }}
+                        </p>
+
+                    </div>
+
+                    <div class="mentor-outcome">
+
+                        <span>WHAT YOU WILL LEARN</span>
+
+                        <p>
+                            {{ project.learning_outcome }}
+                        </p>
+
+                    </div>
+
+                </div>
+
+                {% else %}
+
+                <p>No project recommendations available.</p>
+
+                {% endfor %}
+
+            </div>
+
+
+            <!-- CLOSING MESSAGE -->
+
+            <div class="mentor-closing">
+
+                <span>✧</span>
+
+                <p>
+                    {{ mentor_data.closing_message }}
+                </p>
+
+            </div>
+
+        </section>
+
+
+        {% elif answer %}
+
+        <div class="dashboard-card mentor-error-message">
+
+            <p class="hero-tag">SKILLNEXUS ADVICE</p>
+
+            <h3>Your Recommendation</h3>
+
+            <p>{{ answer }}</p>
 
         </div>
 
+        {% endif %}
 
-        <div class="dashboard-card">
 
-            <p class="hero-tag">QUICK ACTIONS</p>
+        <!-- QUICK ACTIONS -->
 
-            <h2>
-                Continue Your Career Journey
-            </h2>
+        <div class="dashboard-card ai-quick-actions">
+
+            <p class="hero-tag">KEEP LEARNING</p>
+
+            <h2>Continue Your Career Journey</h2>
 
             <p>
-                Use your skill gap and roadmap to keep improving
-                your career readiness.
+                Continue developing your skills and follow your
+                personalized learning roadmap.
             </p>
 
-            <a href="{{ url_for('skill_gap', career_id=career.career_id) }}"
-               class="btn">
-                View Skill Gap
-            </a>
-
-            <a href="{{ url_for('roadmap') }}"
-               class="small-btn">
-                View Roadmap
+            <a href="{{ url_for('roadmap') }}" class="btn">
+                Explore My Roadmap
             </a>
 
         </div>
@@ -218,9 +443,7 @@
 
                 <div class="empty-icon">→</div>
 
-                <h3>
-                    No target career selected
-                </h3>
+                <h3>No target career selected</h3>
 
                 <p>
                     Select a target career in your profile
@@ -238,5 +461,43 @@
     {% endif %}
 
 </section>
+
+
+<script>
+
+document.addEventListener("DOMContentLoaded", function () {
+
+    const questionInput = document.getElementById("question");
+    const suggestionButtons = document.querySelectorAll(".ai-suggestion");
+    const questionForm = document.getElementById("aiQuestionForm");
+
+    suggestionButtons.forEach(function (button) {
+
+        button.addEventListener("click", function () {
+
+            questionInput.value = button.dataset.question;
+            questionInput.focus();
+
+        });
+
+    });
+
+    if (questionForm) {
+
+        questionForm.addEventListener("submit", function () {
+
+            const submitButton = questionForm.querySelector(".ai-submit-button");
+
+            submitButton.disabled = true;
+            submitButton.querySelector("span:first-child").textContent = "Generating Guidance...";
+            submitButton.querySelector(".ai-submit-icon").textContent = "✧";
+
+        });
+
+    }
+
+});
+
+</script>
 
 {% endblock %}

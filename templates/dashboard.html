@@ -9,10 +9,7 @@
     <div class="dashboard-header">
 
         <div>
-
-            <p class="hero-tag">
-                YOUR SKILL PROFILE
-            </p>
+            <p class="hero-tag">YOUR SKILL PROFILE</p>
 
             <h1>
                 Welcome back,
@@ -23,7 +20,6 @@
                 Track your skills, career readiness and
                 learning progress from one place.
             </p>
-
         </div>
 
         <a href="{{ url_for('skills') }}" class="btn">
@@ -38,70 +34,35 @@
     <div class="dashboard-stats">
 
         <div class="stat-card">
-
             <p>Career Readiness</p>
-
             <h2>{{ readiness_score }}%</h2>
-
-            <span>
-                Current readiness
-            </span>
-
+            <span>Current readiness</span>
         </div>
 
-
         <div class="stat-card">
-
             <p>Target Career</p>
 
             {% if career %}
-
                 <h2 class="stat-career">
                     {{ career.career_name }}
                 </h2>
-
             {% else %}
-
-                <h2>
-                    Not Set
-                </h2>
-
+                <h2>Not Set</h2>
             {% endif %}
 
-            <span>
-                Your career goal
-            </span>
-
+            <span>Your career goal</span>
         </div>
 
-
         <div class="stat-card">
-
             <p>Skills Added</p>
-
-            <h2>
-                {{ skills_count }}
-            </h2>
-
-            <span>
-                Skills in your profile
-            </span>
-
+            <h2>{{ skills_count }}</h2>
+            <span>Skills in your profile</span>
         </div>
 
-
         <div class="stat-card">
-
             <p>Skill Gaps</p>
-
-            <h2>
-                {{ skill_gaps_count }}
-            </h2>
-
-            <span>
-                Skills to improve
-            </span>
-
+            <h2>{{ skill_gaps_count }}</h2>
+            <span>Skills to improve</span>
         </div>
 
     </div>
@@ -111,7 +72,6 @@
 
     <div class="dashboard-grid">
 
-
         <!-- MY SKILLS -->
 
         <div class="dashboard-card">
@@ -119,26 +79,15 @@
             <div class="card-title">
 
                 <div>
-
-                    <p class="hero-tag">
-                        YOUR SKILLS
-                    </p>
-
-                    <h2>
-                        Skill Overview
-                    </h2>
-
+                    <p class="hero-tag">YOUR SKILLS</p>
+                    <h2>Skill Overview</h2>
                 </div>
 
-                <a
-                    href="{{ url_for('skills') }}"
-                    class="small-btn"
-                >
+                <a href="{{ url_for('skills') }}" class="small-btn">
                     Manage
                 </a>
 
             </div>
-
 
             {% if user_skills %}
 
@@ -149,17 +98,9 @@
                         <div class="saved-skill">
 
                             <div>
-
-                                <h3>
-                                    {{ skill.skill_name }}
-                                </h3>
-
-                                <p>
-                                    {{ skill.category }}
-                                </p>
-
+                                <h3>{{ skill.skill_name }}</h3>
+                                <p>{{ skill.category }}</p>
                             </div>
-
 
                             <div class="skill-level">
 
@@ -170,25 +111,15 @@
                                 <div class="skill-bar">
 
                                     {% if skill.proficiency == 1 %}
-
                                         <div class="skill-progress level-1"></div>
-
                                     {% elif skill.proficiency == 2 %}
-
                                         <div class="skill-progress level-2"></div>
-
                                     {% elif skill.proficiency == 3 %}
-
                                         <div class="skill-progress level-3"></div>
-
                                     {% elif skill.proficiency == 4 %}
-
                                         <div class="skill-progress level-4"></div>
-
                                     {% else %}
-
                                         <div class="skill-progress level-5"></div>
-
                                     {% endif %}
 
                                 </div>
@@ -201,28 +132,20 @@
 
                 </div>
 
-
             {% else %}
 
                 <div class="empty-state">
 
-                    <div class="empty-icon">
-                        +
-                    </div>
+                    <div class="empty-icon">+</div>
 
-                    <h3>
-                        No skills added yet
-                    </h3>
+                    <h3>No skills added yet</h3>
 
                     <p>
                         Add your skills to start building
                         your SkillNexus profile.
                     </p>
 
-                    <a
-                        href="{{ url_for('skills') }}"
-                        class="btn"
-                    >
+                    <a href="{{ url_for('skills') }}" class="btn">
                         Add Skills
                     </a>
 
@@ -240,101 +163,84 @@
             <div class="card-title">
 
                 <div>
-
-                    <p class="hero-tag">
-                        CAREER
-                    </p>
-
-                    <h2>
-                        Career Direction
-                    </h2>
-
+                    <p class="hero-tag">CAREER</p>
+                    <h2>Career Direction</h2>
                 </div>
 
-                <a
-                    href="{{ url_for('careers') }}"
-                    class="small-btn"
-                >
+                <a href="{{ url_for('careers') }}" class="small-btn">
                     Explore
                 </a>
 
             </div>
 
-
             {% if career %}
 
                 <div class="career-dashboard-content">
 
-                    <div class="career-icon">
-                        ✦
+                    <div class="career-info">
+
+                        <div class="career-icon">✦</div>
+
+                        <p class="mini-label">TARGET CAREER</p>
+
+                        <h2>{{ career.career_name }}</h2>
+
+                        <p>
+                            Your skills are being compared with
+                            the requirements of your selected career.
+                        </p>
+
                     </div>
 
-                    <p class="mini-label">
-                        TARGET CAREER
-                    </p>
+                    <div class="readiness-circle-section">
 
-                    <h2>
-                        {{ career.career_name }}
-                    </h2>
+                        <div class="readiness-circle"
+                             style="--progress: {{ readiness_score }}%;">
 
-                    <p>
-                        Your current skills are being compared
-                        with the requirements of this career.
-                    </p>
-
-
-                    <div class="career-readiness">
-
-                        <div class="career-readiness-info">
-
-                            <span>
-                                Career Readiness
-                            </span>
-
-                            <strong>
-                                {{ readiness_score }}%
-                            </strong>
+                            <div class="readiness-circle-inner">
+                                <h2>{{ readiness_score }}%</h2>
+                                <span>READY</span>
+                            </div>
 
                         </div>
 
+                        <div class="readiness-details">
 
-                        <div class="career-readiness-bar">
+                            <p class="mini-label">
+                                CAREER READINESS
+                            </p>
 
-                            {% if readiness_score >= 90 %}
+                            {% if readiness_score >= 80 %}
 
-                                <div class="readiness-fill readiness-90"></div>
+                                <h3>Career Ready</h3>
 
-                            {% elif readiness_score >= 80 %}
-
-                                <div class="readiness-fill readiness-80"></div>
-
-                            {% elif readiness_score >= 70 %}
-
-                                <div class="readiness-fill readiness-70"></div>
-
-                            {% elif readiness_score >= 60 %}
-
-                                <div class="readiness-fill readiness-60"></div>
+                                <p>
+                                    Excellent progress towards your career goal.
+                                </p>
 
                             {% elif readiness_score >= 50 %}
 
-                                <div class="readiness-fill readiness-50"></div>
+                                <h3>Almost There</h3>
 
-                            {% elif readiness_score >= 40 %}
+                                <p>
+                                    Keep improving your skills.
+                                </p>
 
-                                <div class="readiness-fill readiness-40"></div>
+                            {% elif readiness_score >= 25 %}
 
-                            {% elif readiness_score >= 30 %}
+                                <h3>Developing</h3>
 
-                                <div class="readiness-fill readiness-30"></div>
-
-                            {% elif readiness_score > 0 %}
-
-                                <div class="readiness-fill readiness-20"></div>
+                                <p>
+                                    Keep building your technical foundation.
+                                </p>
 
                             {% else %}
 
-                                <div class="readiness-fill readiness-0"></div>
+                                <h3>Getting Started</h3>
+
+                                <p>
+                                    Start developing your required career skills.
+                                </p>
 
                             {% endif %}
 
@@ -342,49 +248,36 @@
 
                     </div>
 
-
-                    <div class="career-actions">
-
-                        <a
-                            href="{{ url_for('skill_gap', career_id=career.career_id) }}"
-                            class="btn"
-                        >
-                            Check Skill Gap
-                        </a>
-
-                        <a
-                            href="{{ url_for('career_details', career_id=career.career_id) }}"
-                            class="small-btn"
-                        >
-                            View Career
-                        </a>
-
-                    </div>
-
                 </div>
 
+                <div class="career-actions">
+
+                    <a href="{{ url_for('skill_gap', career_id=career.career_id) }}"
+                       class="btn">
+                        Check Skill Gap
+                    </a>
+
+                    <a href="{{ url_for('career_details', career_id=career.career_id) }}"
+                       class="small-btn">
+                        View Career
+                    </a>
+
+                </div>
 
             {% else %}
 
                 <div class="empty-state">
 
-                    <div class="empty-icon">
-                        →
-                    </div>
+                    <div class="empty-icon">→</div>
 
-                    <h3>
-                        No career selected
-                    </h3>
+                    <h3>No career selected</h3>
 
                     <p>
                         Select a target career to calculate
                         your career readiness.
                     </p>
 
-                    <a
-                        href="{{ url_for('careers') }}"
-                        class="btn"
-                    >
+                    <a href="{{ url_for('careers') }}" class="btn">
                         Choose Career
                     </a>
 
@@ -401,7 +294,6 @@
 
     <div class="dashboard-grid">
 
-
         <!-- SKILL GAP -->
 
         <div class="dashboard-card">
@@ -409,31 +301,18 @@
             <div class="card-title">
 
                 <div>
-
-                    <p class="hero-tag">
-                        SKILL GAP
-                    </p>
-
-                    <h2>
-                        Areas to Improve
-                    </h2>
-
+                    <p class="hero-tag">SKILL GAP</p>
+                    <h2>Areas to Improve</h2>
                 </div>
 
-
                 {% if career %}
-
-                    <a
-                        href="{{ url_for('skill_gap', career_id=career.career_id) }}"
-                        class="small-btn"
-                    >
+                    <a href="{{ url_for('skill_gap', career_id=career.career_id) }}"
+                       class="small-btn">
                         View All
                     </a>
-
                 {% endif %}
 
             </div>
-
 
             {% if career %}
 
@@ -446,41 +325,29 @@
                         </div>
 
                         <div>
-
-                            <h3>
-                                Skill gaps detected
-                            </h3>
+                            <h3>Skill gaps detected</h3>
 
                             <p>
                                 Some skills required for
                                 {{ career.career_name }}
                                 need improvement.
                             </p>
-
                         </div>
 
                     </div>
 
-
-                    <a
-                        href="{{ url_for('skill_gap', career_id=career.career_id) }}"
-                        class="btn"
-                    >
+                    <a href="{{ url_for('skill_gap', career_id=career.career_id) }}"
+                       class="btn">
                         View Skill Gap Analysis
                     </a>
-
 
                 {% else %}
 
                     <div class="success-state">
 
-                        <div class="success-icon">
-                            ✓
-                        </div>
+                        <div class="success-icon">✓</div>
 
-                        <h3>
-                            No skill gaps found
-                        </h3>
+                        <h3>No skill gaps found</h3>
 
                         <p>
                             Your current skills meet all the
@@ -491,14 +358,11 @@
 
                 {% endif %}
 
-
             {% else %}
 
                 <div class="empty-state">
 
-                    <h3>
-                        Select a career first
-                    </h3>
+                    <h3>Select a career first</h3>
 
                     <p>
                         Skill gap information will appear
@@ -519,89 +383,53 @@
             <div class="card-title">
 
                 <div>
-
-                    <p class="hero-tag">
-                        ROADMAP
-                    </p>
-
-                    <h2>
-                        Learning Roadmap
-                    </h2>
-
+                    <p class="hero-tag">ROADMAP</p>
+                    <h2>Learning Roadmap</h2>
                 </div>
 
-                <a
-                    href="{{ url_for('roadmap') }}"
-                    class="small-btn"
-                >
+                <a href="{{ url_for('roadmap') }}" class="small-btn">
                     View
                 </a>
 
             </div>
 
-
             <div class="roadmap-preview">
 
                 <div class="roadmap-item">
 
-                    <span>
-                        01
-                    </span>
+                    <span>01</span>
 
                     <div>
-
-                        <h3>
-                            Build your profile
-                        </h3>
-
-                        <p>
-                            Add your skills and career goal.
-                        </p>
-
+                        <h3>Build your profile</h3>
+                        <p>Add your skills and career goal.</p>
                     </div>
 
                 </div>
 
-
                 <div class="roadmap-item">
 
-                    <span>
-                        02
-                    </span>
+                    <span>02</span>
 
                     <div>
-
-                        <h3>
-                            Find your skill gaps
-                        </h3>
-
+                        <h3>Find your skill gaps</h3>
                         <p>
                             Compare your skills with
                             career requirements.
                         </p>
-
                     </div>
 
                 </div>
 
-
                 <div class="roadmap-item">
 
-                    <span>
-                        03
-                    </span>
+                    <span>03</span>
 
                     <div>
-
-                        <h3>
-                            Improve your skills
-                        </h3>
-
+                        <h3>Improve your skills</h3>
                         <p>
                             Follow your roadmap and
                             increase readiness.
                         </p>
-
                     </div>
 
                 </div>
@@ -619,9 +447,7 @@
 
         <div>
 
-            <p class="hero-tag">
-                SKILLNEXUS TOOLS
-            </p>
+            <p class="hero-tag">SKILLNEXUS TOOLS</p>
 
             <h2>
                 Continue building your career profile.
@@ -634,34 +460,21 @@
 
         </div>
 
-
         <div class="dashboard-actions">
 
-            <a
-                href="{{ url_for('progress') }}"
-                class="small-btn"
-            >
+            <a href="{{ url_for('progress') }}" class="small-btn">
                 Progress
             </a>
 
-            <a
-                href="{{ url_for('roadmap') }}"
-                class="small-btn"
-            >
+            <a href="{{ url_for('roadmap') }}" class="small-btn">
                 Roadmap
             </a>
 
-            <a
-                href="{{ url_for('resume_analyzer') }}"
-                class="small-btn"
-            >
+            <a href="{{ url_for('resume_analyzer') }}" class="small-btn">
                 Resume
             </a>
 
-            <a
-                href="{{ url_for('ai_advisor') }}"
-                class="btn"
-            >
+            <a href="{{ url_for('ai_advisor') }}" class="btn">
                 AI Advisor
             </a>
 

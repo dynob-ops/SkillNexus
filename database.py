@@ -1,13 +1,16 @@
+
 import os
 import mysql.connector
+from dotenv import load_dotenv
 
+load_dotenv()
 
 def get_db_connection():
-
     return mysql.connector.connect(
-        host=os.environ.get("DB_HOST"),
-        user=os.environ.get("DB_USER"),
-        password=os.environ.get("DB_PASSWORD"),
-        database=os.environ.get("DB_NAME", "skillnexus"),
-        port=int(os.environ.get("DB_PORT", 3306))
+        host=os.getenv("DB_HOST"),
+        user=os.getenv("DB_USER"),
+        password=os.getenv("DB_PASSWORD"),
+        database=os.getenv("DB_NAME"),
+        port=int(os.getenv("DB_PORT", 4000)),
+        ssl_verify_cert=True
     )

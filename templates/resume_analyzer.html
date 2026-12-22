@@ -1,3 +1,4 @@
+
 {% extends "base.html" %}
 
 {% block title %}Resume Analyzer - SkillNexus{% endblock %}
@@ -6,256 +7,150 @@
 
 <section class="dashboard">
 
-    <div class="dashboard-header">
+    <div class="dashboard-card">
 
-        <div>
+        <h2>AI Resume Analyzer</h2>
+        <p>Upload your PDF resume to analyze your career readiness.</p>
 
-            <p class="hero-tag">RESUME ANALYZER</p>
+        <form
+            action="{{ url_for('resume_analyzer') }}"
+            method="POST"
+            enctype="multipart/form-data"
+        >
 
-            <h1>Analyze Your Resume</h1>
+            <div class="form-group">
+                <label for="resume">Select PDF Resume</label>
 
-            <p>
-                Compare your resume with the skills required
-                for your target career.
-            </p>
+                <input
+                    type="file"
+                    id="resume"
+                    name="resume"
+                    accept=".pdf"
+                    required
+                >
 
-        </div>
-
-        <a href="{{ url_for('dashboard') }}" class="small-btn">
-            Dashboard
-        </a>
-
-    </div>
-
-
-    {% if error %}
-
-        <div class="dashboard-card">
-
-            <p class="skill-warning">
-                {{ error }}
-            </p>
-
-        </div>
-
-    {% endif %}
-
-
-    {% if career %}
-
-        <div class="dashboard-card">
-
-            <p class="hero-tag">TARGET CAREER</p>
-
-            <h2>
-                {{ career.career_name }}
-            </h2>
-
-            <p>
-                Your resume will be compared with the skills
-                required for this career.
-            </p>
-
-        </div>
-
-    {% else %}
-
-        <div class="dashboard-card">
-
-            <div class="empty-state">
-
-                <h3>No target career selected</h3>
-
-                <p>
-                    Please select a target career in your profile
-                    before analyzing your resume.
-                </p>
-
-                <a href="{{ url_for('profile') }}" class="btn">
-                    Select Target Career
-                </a>
-
+                <p>Upload your resume in PDF format.</p>
             </div>
 
-        </div>
-
-    {% endif %}
-
-
-    {% if career %}
-
-        <div class="dashboard-card">
-
-            <div class="card-title">
-
-                <div>
-
-                    <p class="hero-tag">UPLOAD RESUME</p>
-
-                    <h2>Check Your Resume</h2>
-
-                </div>
-
-            </div>
-
-
-            <form
-                action="{{ url_for('resume_analyzer') }}"
-                method="POST"
-                enctype="multipart/form-data"
-            >
-
-                <div class="form-group">
-
-                    <label for="resume">
-                        Select PDF Resume
-                    </label>
+            <div class="ai-consent-box">
+                <label for="ai_consent" class="ai-consent-label">
 
                     <input
-                        type="file"
-                        id="resume"
-                        name="resume"
-                        accept=".pdf"
+                        type="checkbox"
+                        id="ai_consent"
+                        name="ai_consent"
+                        value="yes"
                         required
                     >
 
-                    <p>
-                        Upload your resume in PDF format.
-                    </p>
+                    <span>
+                        I agree to have my extracted and redacted resume text
+                        processed by SkillNexus AI for resume analysis.
+                    </span>
 
+                </label>
+
+                <p>
+                    My original PDF is not sent to SKILLNEXUS AI. Personal information
+                    such as email and phone number is redacted before processing.
+                </p>
+            </div>
+
+            <button type="submit" class="btn">
+                Analyze Resume
+            </button>
+
+        </form>
+
+    </div>
+
+    <!-- Keep your existing analysis results section here -->
+
+
+{% if error %}
+    <div class="dashboard-card">
+        <h3>Analysis Error</h3>
+        <p>{{ error }}</p>
+    </div>
+{% endif %}
+
+{% if analysis %}
+
+<div class="dashboard-card ai-report-card">
+
+    <h2>Resume Analysis Report</h2>
+
+    <div class="career-match-card">
+        <p>Career Match</p>
+        <h2>{{ analysis.career_match }}%</h2>
+        <span>{{ career.career_name }}</span>
+    </div>
+
+    <div class="ai-section">
+        <h3>Resume Strengths</h3>
+
+        <div class="ai-list">
+            {% for strength in analysis.strengths %}
+                <div class="ai-list-item strength-item">
+                    <span>✓</span>
+                    <p>{{ strength }}</p>
                 </div>
-
-
-                <button type="submit" class="btn">
-                    Analyze Resume
-                </button>
-
-            </form>
-
+            {% endfor %}
         </div>
+    </div>
 
+    <div class="ai-section">
+        <h3>Missing Skills</h3>
 
-        {% if analysis %}
-
-            <div class="dashboard-card">
-
-                <div class="card-title">
-
-                    <div>
-
-                        <p class="hero-tag">
-                            ANALYSIS RESULT
-                        </p>
-
-                        <h2>
-                            Resume Skill Match
-                        </h2>
-
-                    </div>
-
+        <div class="ai-list">
+            {% for skill in analysis.missing_skills %}
+                <div class="ai-list-item missing-item">
+                    <span>!</span>
+                    <p>{{ skill }}</p>
                 </div>
+            {% endfor %}
+        </div>
+    </div>
 
+    <div class="ai-section">
+        <h3>Skill Analysis</h3>
 
-                <p>
-                    Resume:
-                    <strong>{{ analysis.filename }}</strong>
-                </p>
-
-
-                {% if analysis.skills %}
-
-                    <div class="skill-list">
-
-                        {% for skill in analysis.skills %}
-
-                            <div class="saved-skill">
-
-                                <div>
-
-                                    <h3>
-                                        {{ skill.skill_name }}
-                                    </h3>
-
-                                    <p>
-                                        {{ skill.category }}
-                                    </p>
-
-                                </div>
-
-
-                                <div class="skill-level">
-
-                                    <span>
-                                        Required:
-                                        {{ skill.required_level }}/5
-                                    </span>
-
-
-                                    {% if skill.status == "Found" %}
-
-                                        <p class="skill-good">
-                                            ✓ Found in resume
-                                        </p>
-
-                                    {% else %}
-
-                                        <p class="skill-warning">
-                                            ✗ Missing from resume
-                                        </p>
-
-                                    {% endif %}
-
-                                </div>
-
-                            </div>
-
-                        {% endfor %}
-
-                    </div>
-
-                {% else %}
-
-                    <div class="empty-state">
-
-                        <h3>
-                            No career skills found
-                        </h3>
-
-                        <p>
-                            Add required skills to this career
-                            before using Resume Analyzer.
-                        </p>
-
-                    </div>
-
-                {% endif %}
-
+        {% for skill in analysis.skill_analysis %}
+            <div class="ai-list-item">
+                <div>
+                    <h4>{{ skill.skill_name }}</h4>
+                    <p>{{ skill.status }}</p>
+                    <p>{{ skill.evidence }}</p>
+                    <p>{{ skill.recommendation }}</p>
+                </div>
             </div>
+        {% endfor %}
+    </div>
 
+    <div class="ai-section">
+        <h3>Improvement Plan</h3>
 
-            <div class="dashboard-card">
-
-                <p class="hero-tag">NEXT STEP</p>
-
-                <h2>
-                    Improve Your Resume
-                </h2>
-
-                <p>
-                    Add missing skills to your resume only when
-                    you genuinely have those skills. You can
-                    also improve them through your learning roadmap.
-                </p>
-
-                <a href="{{ url_for('skills') }}" class="btn">
-                    Manage My Skills
-                </a>
-
+        {% for step in analysis.improvement_plan %}
+            <div class="ai-list-item">
+                <p>{{ step }}</p>
             </div>
+        {% endfor %}
+    </div>
 
-        {% endif %}
+    <div class="ai-section">
+        <h3>Suggested Projects</h3>
 
-    {% endif %}
+        {% for project in analysis.suggested_projects %}
+            <div class="ai-list-item">
+                <p>{{ project }}</p>
+            </div>
+        {% endfor %}
+    </div>
+
+</div>
+
+{% endif %}
+
 
 </section>
 

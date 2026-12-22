@@ -1,15 +1,27 @@
 import os
-
+import uuid
+from ai_service import analyze_resume, ask_career_mentor
 from flask import Flask, render_template, request, redirect, url_for, session
 from werkzeug.security import generate_password_hash, check_password_hash
 from database import get_db_connection
-import MySQLdb
-from flask_mysqldb import MySQL
 from dotenv import load_dotenv
+import markdown
+import bleach
+from werkzeug.utils import secure_filename
 
 load_dotenv()
 
 app = Flask(__name__)
+
+app.config["MAX_CONTENT_LENGTH"] = 5 * 1024 * 1024
+
+UPLOAD_FOLDER = os.path.join(
+    app.root_path,
+    "static",
+    "uploads"
+)
+
+os.makedirs(UPLOAD_FOLDER, exist_ok=True)
 
 app.secret_key = "skillnexus-secret-key"
 
@@ -19,7 +31,6 @@ app.config["MYSQL_PASSWORD"] = os.getenv("MYSQL_PASSWORD")
 app.config["MYSQL_DB"] = "skillnexus"
 app.config["MYSQL_CURSORCLASS"] = "DictCursor"
 
-mysql = MySQL(app)
 
 @app.route("/")
 def home():
@@ -836,6 +847,8 @@ def delete_skill(skill_id):
     return redirect(url_for("skills"))
 
 
+
+
 # ---------------- CAREERS ----------------
 
 @app.route("/careers")
@@ -1361,8 +1374,7 @@ def job_match():
         matched_count=matched_count
     )
 
-
-# ---------------- RESUME ANALYZER ----------------
+#------------------Resume Analyzer----------------
 
 @app.route("/resume-analyzer", methods=["GET", "POST"])
 def resume_analyzer():
@@ -1377,120 +1389,114 @@ def resume_analyzer():
     connection = get_db_connection()
     cursor = connection.cursor(dictionary=True)
 
-    cursor.execute(
-        """
-        SELECT
-            careers.id AS career_id,
-            careers.career_name
-        FROM profiles
-        JOIN careers
-            ON profiles.target_career_id = careers.id
-        WHERE profiles.user_id = %s
-        """,
-        (session["user_id"],)
-    )
+    try:
 
-    career = cursor.fetchone()
+        cursor.execute(
+            """
+            SELECT
+                careers.id AS career_id,
+                careers.career_name
+            FROM profiles
+            JOIN careers
+                ON profiles.target_career_id = careers.id
+            WHERE profiles.user_id = %s
+            """,
+            (session["user_id"],)
+        )
 
-    if request.method == "POST":
+        career = cursor.fetchone()
 
-        if "resume" not in request.files:
+        if request.method == "POST":
 
-            error = "Please select a resume."
+            if not career:
+                error = "Please select your target career first."
 
-        else:
+            elif request.form.get("ai_consent") != "yes":
+                error = "Please provide consent before using AI resume analysis."
 
-            resume = request.files["resume"]
-
-            if resume.filename == "":
-
+            elif "resume" not in request.files:
                 error = "Please select a resume."
-
-            elif not resume.filename.lower().endswith(".pdf"):
-
-                error = "Please upload a PDF resume."
 
             else:
 
-                try:
+                resume = request.files["resume"]
+
+                if resume.filename == "":
+                    error = "Please select a resume."
+
+                elif not resume.filename.lower().endswith(".pdf"):
+                    error = "Please upload a PDF resume."
+
+                else:
 
                     from pypdf import PdfReader
+                    import re
 
                     reader = PdfReader(resume)
 
                     resume_text = ""
 
                     for page in reader.pages:
+                        page_text = page.extract_text()
 
-                        text = page.extract_text()
-
-                        if text:
-                            resume_text += text.lower() + " "
+                        if page_text:
+                            resume_text += page_text + " "
 
                     if not resume_text.strip():
-
                         error = "Could not read text from this PDF."
 
                     else:
 
-                        found_skills = []
+                        resume_text = re.sub(
+                            r'\b[\w.-]+@[\w.-]+\.\w+\b',
+                            '[EMAIL REDACTED]',
+                            resume_text
+                        )
 
-                        if career:
+                        resume_text = re.sub(
+                            r'\b(?:\+?\d[\d\s().-]{8,}\d)\b',
+                            '[PHONE REDACTED]',
+                            resume_text
+                        )
 
-                            cursor.execute(
-                                """
-                                SELECT
-                                    skills.skill_name,
-                                    skills.category,
-                                    career_skills.required_level
-                                FROM career_skills
-                                JOIN skills
-                                    ON career_skills.skill_id = skills.id
-                                WHERE career_skills.career_id = %s
-                                ORDER BY career_skills.importance DESC
-                                """,
-                                (career["career_id"],)
-                            )
+                        cursor.execute(
+                            """
+                            SELECT
+                                skills.skill_name,
+                                skills.category,
+                                career_skills.required_level
+                            FROM career_skills
+                            JOIN skills
+                                ON career_skills.skill_id = skills.id
+                            WHERE career_skills.career_id = %s
+                            ORDER BY career_skills.importance DESC
+                            """,
+                            (career["career_id"],)
+                        )
 
-                            required_skills = cursor.fetchall()
+                        required_skills = cursor.fetchall()
 
-                            for skill in required_skills:
+                        ai_result = analyze_resume(
+                            resume_text,
+                            career["career_name"],
+                            required_skills
+                        )
 
-                                skill_name = skill["skill_name"]
-
-                                if skill_name.lower() in resume_text:
-
-                                    found_skills.append(
-                                        {
-                                            "skill_name": skill_name,
-                                            "category": skill["category"],
-                                            "required_level": skill["required_level"],
-                                            "status": "Found"
-                                        }
-                                    )
-
-                                else:
-
-                                    found_skills.append(
-                                        {
-                                            "skill_name": skill_name,
-                                            "category": skill["category"],
-                                            "required_level": skill["required_level"],
-                                            "status": "Missing"
-                                        }
-                                    )
+                        print("AI RESULT:", ai_result)
+                        print("AI RESULT TYPE:", type(ai_result))
 
                         analysis = {
                             "filename": resume.filename,
-                            "skills": found_skills
+                            **ai_result
                         }
 
-                except Exception:
+    except Exception as e:
+        print("Resume Analyzer Error:", e)
+        error = "AI analysis could not be completed. Please try again later."
 
-                    error = "There was a problem reading the resume."
-
-    cursor.close()
-    connection.close()
+    finally:
+        cursor.close()
+        connection.close()
 
     return render_template(
         "resume_analyzer.html",
@@ -1500,7 +1506,9 @@ def resume_analyzer():
     )
 
 
+
 # ---------------- AI ADVISOR ----------------
+
 
 @app.route("/ai-advisor", methods=["GET", "POST"])
 def ai_advisor():
@@ -1512,229 +1520,141 @@ def ai_advisor():
     cursor = connection.cursor(dictionary=True)
 
     answer = None
-
-    cursor.execute(
-        """
-        SELECT
-            careers.id AS career_id,
-            careers.career_name
-        FROM profiles
-        JOIN careers
-            ON profiles.target_career_id = careers.id
-        WHERE profiles.user_id = %s
-        """,
-        (session["user_id"],)
-    )
-
-    career = cursor.fetchone()
-
+    mentor_data = None
+    career = None
     user_skills = []
     skill_gaps = []
     top_gap = None
 
-    if career:
+    try:
 
         cursor.execute(
             """
             SELECT
-                skills.skill_name,
-                skills.category,
-                user_skills.proficiency
-            FROM user_skills
-            JOIN skills
-                ON user_skills.skill_id = skills.id
-            WHERE user_skills.user_id = %s
-            ORDER BY skills.skill_name
+                careers.id AS career_id,
+                careers.career_name
+            FROM profiles
+            JOIN careers
+                ON profiles.target_career_id = careers.id
+            WHERE profiles.user_id = %s
             """,
             (session["user_id"],)
         )
 
-        user_skills = cursor.fetchall()
+        career = cursor.fetchone()
 
-        cursor.execute(
-            """
-            SELECT
-                skills.skill_name,
-                skills.category,
-                career_skills.required_level
-            FROM career_skills
-            JOIN skills
-                ON career_skills.skill_id = skills.id
-            WHERE career_skills.career_id = %s
-            ORDER BY career_skills.importance DESC
-            """,
-            (career["career_id"],)
-        )
+        if career:
 
-        required_skills = cursor.fetchall()
-
-        for required_skill in required_skills:
-
-            user_level = 0
-
-            for user_skill in user_skills:
-
-                if user_skill["skill_name"].lower() == required_skill["skill_name"].lower():
-
-                    user_level = user_skill["proficiency"]
-                    break
-
-            gap = max(
-                required_skill["required_level"] - user_level,
-                0
+            cursor.execute(
+                """
+                SELECT
+                    skills.skill_name,
+                    skills.category,
+                    user_skills.proficiency
+                FROM user_skills
+                JOIN skills
+                    ON user_skills.skill_id = skills.id
+                WHERE user_skills.user_id = %s
+                ORDER BY skills.skill_name
+                """,
+                (session["user_id"],)
             )
 
-            skill = {
-                "skill_name": required_skill["skill_name"],
-                "category": required_skill["category"],
-                "required_level": required_skill["required_level"],
-                "user_level": user_level,
-                "gap": gap
-            }
+            user_skills = cursor.fetchall()
 
-            skill_gaps.append(skill)
+            cursor.execute(
+                """
+                SELECT
+                    skills.skill_name,
+                    skills.category,
+                    career_skills.required_level
+                FROM career_skills
+                JOIN skills
+                    ON career_skills.skill_id = skills.id
+                WHERE career_skills.career_id = %s
+                ORDER BY career_skills.importance DESC
+                """,
+                (career["career_id"],)
+            )
 
-        for skill in skill_gaps:
+            required_skills = cursor.fetchall()
 
-            if skill["gap"] > 0:
+            for required_skill in required_skills:
 
-                if top_gap is None:
+                user_level = 0
 
-                    top_gap = skill
+                for user_skill in user_skills:
 
-                elif skill["gap"] > top_gap["gap"]:
+                    if user_skill["skill_name"].lower() == required_skill["skill_name"].lower():
+                        user_level = user_skill["proficiency"]
+                        break
 
-                    top_gap = skill
-
-        if request.method == "POST":
-
-            question = request.form.get(
-                "question",
-                ""
-            ).strip().lower()
-
-            if not question:
-
-                answer = "Please enter a question."
-
-            elif "skill" in question and (
-                "improve" in question
-                or "learn" in question
-                or "first" in question
-            ):
-
-                if top_gap:
-
-                    answer = (
-                        "You should focus on "
-                        + top_gap["skill_name"]
-                        + " first. Your current level is "
-                        + str(top_gap["user_level"])
-                        + "/5, while your target career requires "
-                        + str(top_gap["required_level"])
-                        + "/5."
-                    )
-
-                else:
-
-                    answer = (
-                        "Your current skills match the available "
-                        "requirements for your target career."
-                    )
-
-            elif "missing" in question or "gap" in question:
-
-                missing_skills = []
-
-                for skill in skill_gaps:
-
-                    if skill["gap"] > 0:
-
-                        missing_skills.append(
-                            skill["skill_name"]
-                        )
-
-                if missing_skills:
-
-                    answer = (
-                        "The main skills you need to improve are: "
-                        + ", ".join(missing_skills)
-                        + "."
-                    )
-
-                else:
-
-                    answer = (
-                        "You currently have no skill gaps "
-                        "for the available career requirements."
-                    )
-
-            elif "career" in question:
-
-                answer = (
-                    "Your selected target career is "
-                    + career["career_name"]
-                    + ". Focus on the skills required for this "
-                    "career and improve the areas where you have gaps."
+                gap = max(
+                    required_skill["required_level"] - user_level,
+                    0
                 )
 
-            elif "readiness" in question or "ready" in question:
+                skill = {
+                    "skill_name": required_skill["skill_name"],
+                    "category": required_skill["category"],
+                    "required_level": required_skill["required_level"],
+                    "user_level": user_level,
+                    "gap": gap
+                }
 
-                total_required = 0
-                total_user = 0
+                skill_gaps.append(skill)
 
-                for skill in skill_gaps:
+            for skill in skill_gaps:
 
-                    total_required += skill["required_level"]
+                if skill["gap"] > 0:
 
-                    total_user += min(
-                        skill["user_level"],
-                        skill["required_level"]
-                    )
+                    if top_gap is None or skill["gap"] > top_gap["gap"]:
+                        top_gap = skill
 
-                if total_required > 0:
+            if request.method == "POST":
 
-                    readiness = round(
-                        (total_user / total_required) * 100,
-                        2
-                    )
+                question = request.form.get("question", "").strip()
 
-                    answer = (
-                        "Your current career readiness is approximately "
-                        + str(readiness)
-                        + "%. Keep improving the skills where you have gaps."
-                    )
+                if not question:
+
+                    answer = "Please enter a question."
 
                 else:
 
-                    answer = (
-                        "There are no career skill requirements available "
-                        "to calculate your readiness."
-                    )
+                    try:
 
-            else:
+                        mentor_data = ask_career_mentor(
+                            question,
+                            career["career_name"],
+                            user_skills,
+                            skill_gaps
+                        )
 
-                if top_gap:
+                        if not mentor_data:
+                            answer = "The AI Career Mentor could not generate a response. Please try again."
 
-                    answer = (
-                        "For your "
-                        + career["career_name"]
-                        + " goal, I recommend focusing on "
-                        + top_gap["skill_name"]
-                        + " first because it has your largest skill gap."
-                    )
+                    except Exception as e:
 
-                else:
+                        print("AI Career Mentor Error:", e)
 
-                    answer = (
-                        "Keep building your skills and maintain your "
-                        "current progress towards "
-                        + career["career_name"]
-                        + "."
-                    )
+                        answer = (
+                            "The AI Career Mentor is temporarily unavailable. "
+                            "Please try again."
+                        )
 
-    cursor.close()
-    connection.close()
+        elif request.method == "POST":
+
+            answer = "Please select your target career first."
+
+    except Exception as e:
+
+        print("AI Advisor Error:", e)
+        answer = "Something went wrong. Please try again."
+
+    finally:
+
+        cursor.close()
+        connection.close()
 
     return render_template(
         "ai_advisor.html",
@@ -1742,8 +1662,10 @@ def ai_advisor():
         user_skills=user_skills,
         skill_gaps=skill_gaps,
         top_gap=top_gap,
-        answer=answer
+        answer=answer,
+        mentor_data=mentor_data
     )
+
 
 
 # ---------------- RUN APPLICATION ----------------

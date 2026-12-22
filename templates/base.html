@@ -13,9 +13,17 @@
     </title>
 
     <link rel="stylesheet"
-          href="{{ url_for('static', filename='css/style.css') }}">
+      href="{{ url_for('static', filename='css/style.css', v=4) }}">
 
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+    .ai-report-card .ai-list-item p {
+        font-size: 22px !important;
+        color: yellow !important;
+    }
+
+</style>
 
 </head>
 

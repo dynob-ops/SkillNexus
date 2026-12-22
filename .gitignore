@@ -7,3 +7,12 @@ env/
 .vscode/
 .idea/
 *.log
+# Local API key notes
+skill nexus gemini api key.txt
+
+# Local API key notes
+skill nexus gemini api key.txt
+
+# Development testing files
+test_ai.py
+test_connection.py

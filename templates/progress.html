@@ -119,255 +119,155 @@
 
         </div>
 
+<!-- Skill Analysis -->
 
-        <!-- Skill Analysis -->
+<div class="dashboard-card skill-analysis-card">
 
-        <div class="dashboard-card">
+    <p class="hero-tag">SKILL ANALYSIS</p>
 
-            <p class="hero-tag">
-                SKILL ANALYSIS
-            </p>
+    <h2>Your Skills vs Required Skills</h2>
 
-            <h2>
-                Your Skills vs Required Skills
-            </h2>
+    <p class="skill-analysis-description">
+        Compare your current proficiency with the
+        required level for your target career.
+    </p>
 
-            <p>
-                Compare your current proficiency with the
-                required level for your target career.
-            </p>
+    {% if progress_skills %}
 
+        <div class="graph-list">
 
-            {% if progress_skills %}
+            {% for skill in progress_skills %}
 
-                <div class="graph-list">
+                <div class="graph-item">
 
-                    {% for skill in progress_skills %}
+                    <div class="graph-header">
 
-                        <div class="graph-item">
-
-                            <div class="graph-header">
-
-                                <strong>
-                                    {{ skill.skill_name }}
-                                </strong>
-
-                                <span>
-                                    {{ skill.user_level }}/{{ skill.required_level }}
-                                </span>
-
-                            </div>
-
-
-                            <div class="graph-bar">
-
-                                <div class="graph-user level-{{ skill.user_level }}"></div>
-                            </div>
-
-
-                            <div class="graph-required">
-
-                                Required Level:
-                                {{ skill.required_level }}/5
-
-                            </div>
-
+                        <div class="analysis-skill-info">
+                            <h3>{{ skill.skill_name }}</h3>
+                            <span>{{ skill.category }}</span>
                         </div>
 
-                    {% endfor %}
+                        <div class="analysis-level">
+                            <strong>{{ skill.user_level }}/5</strong>
+                            <span>Your Level</span>
+                        </div>
+
+                    </div>
+
+                    <div class="graph-bar">
+
+                        <div class="graph-user level-{{ skill.user_level }}"></div>
+
+                    </div>
+
+                    <div class="graph-required">
+
+                        <span>Required Proficiency</span>
+
+                        <strong>
+                            {{ skill.required_level }}/5
+                        </strong>
+
+                    </div>
 
                 </div>
 
-            {% else %}
-
-                <div class="empty-state">
-
-                    <h3>
-                        No skills found
-                    </h3>
-
-                    <p>
-                        Add skills to see your skill analysis.
-                    </p>
-
-                </div>
-
-            {% endif %}
+            {% endfor %}
 
         </div>
 
+    {% else %}
 
-        <!-- Current Skill Progress -->
+        <div class="empty-state">
+            <h3>No skills found</h3>
+            <p>Add skills to see your skill analysis.</p>
+        </div>
 
-        <div class="dashboard-card">
+    {% endif %}
+
+</div>
+<!-- Current Skill Progress -->
+
+<div class="dashboard-card progress-skills-card">
 
             <div class="card-title">
-
                 <div>
-
-                    <p class="hero-tag">
-                        SKILL PROGRESS
-                    </p>
-
-                    <h2>
-                        Your Current Progress
-                    </h2>
-
+                    <p class="hero-tag">SKILL PROGRESS</p>
+                    <h2>Your Current Progress</h2>
                 </div>
 
-
-                <a
-                    href="{{ url_for('skill_gap', career_id=career.career_id) }}"
-                    class="small-btn"
-                >
+                <a href="{{ url_for('skill_gap', career_id=career.career_id) }}"
+                class="small-btn">
                     View Skill Gap
                 </a>
-
             </div>
-
 
             {% if progress_skills %}
 
-                <div class="skill-list">
+                <div class="progress-skill-list">
 
                     {% for skill in progress_skills %}
 
-                        <div class="saved-skill">
+                        <div class="progress-skill-item">
 
-                            <div>
+                            <div class="progress-skill-top">
 
-                                <h3>
-                                    {{ skill.skill_name }}
-                                </h3>
-
-                                <p>
-                                    {{ skill.category }}
-                                </p>
-
-                            </div>
-
-
-                            <div class="skill-level">
-
-                                <span>
-
-                                    Your Level:
-
-                                    {% if skill.user_level == 0 %}
-
-                                        Not Added
-
-                                    {% else %}
-
-                                        {{ skill.user_level }}/5
-
-                                    {% endif %}
-
-                                </span>
-
-                                <br>
-
-                                <span>
-                                    Required:
-                                    {{ skill.required_level }}/5
-                                </span>
-
+                                <div class="progress-skill-info">
+                                    <h3>{{ skill.skill_name }}</h3>
+                                    <p>{{ skill.category }}</p>
+                                </div>
 
                                 {% if skill.status == "Completed" %}
 
-                                    <p class="skill-good">
+                                    <span class="progress-status completed">
                                         ✓ Completed
-                                    </p>
+                                    </span>
 
                                 {% elif skill.status == "Needs Improvement" %}
 
-                                    <p class="skill-warning">
-                                        Improve by
-                                        {{ skill.gap }}
-                                        level(s)
-                                    </p>
+                                    <span class="progress-status improving">
+                                        Needs Improvement
+                                    </span>
 
                                 {% else %}
 
-                                    <p class="skill-warning">
+                                    <span class="progress-status not-started">
                                         Not Started
-                                    </p>
+                                    </span>
 
                                 {% endif %}
 
                             </div>
 
-                        </div>
+                            <div class="progress-level-details">
 
-                    {% endfor %}
+                                <div>
+                                    <span>Your Level</span>
+                                    <strong>
+                                        {% if skill.user_level == 0 %}
+                                            Not Added
+                                        {% else %}
+                                            {{ skill.user_level }}/5
+                                        {% endif %}
+                                    </strong>
+                                </div>
 
-                </div>
+                                <div>
+                                    <span>Required Level</span>
+                                    <strong>{{ skill.required_level }}/5</strong>
+                                </div>
 
-            {% else %}
-
-                <div class="empty-state">
-
-                    <h3>
-                        No skill requirements found
-                    </h3>
-
-                    <p>
-                        This career does not have any required skills yet.
-                    </p>
-
-                </div>
-
-            {% endif %}
-
-        </div>
-
-
-        <!-- Progress History -->
-
-        <div class="dashboard-card">
-
-            <p class="hero-tag">
-                PROGRESS HISTORY
-            </p>
-
-            <h2>
-                Your Readiness History
-            </h2>
-
-
-            {% if progress_history %}
-
-                <div class="history-list">
-
-                    {% for record in progress_history %}
-
-                        <div class="history-item">
-
-                            <div>
-
-                                <strong>
-                                    Checkpoint {{ loop.index }}
-                                </strong>
-
-                                <p>
-                                    {{ record.recorded_at }}
-                                </p>
+                                {% if skill.gap > 0 %}
+                                    <div class="progress-gap">
+                                        Improve by {{ skill.gap }} level(s)
+                                    </div>
+                                {% endif %}
 
                             </div>
 
-
-                            <div class="history-score">
-
-                                {{ record.readiness_score }}%
-
+                            <div class="progress-level-bar">
+                                <div class="progress-level-fill level-{{ skill.user_level }}"></div>
                             </div>
-
-                        </div>
-
-
-                        <div class="history-bar">
-
-                            <div class="history-fill score-{{ record.readiness_score|int }}"></div>
 
                         </div>
 
@@ -378,16 +278,8 @@
             {% else %}
 
                 <div class="empty-state">
-
-                    <h3>
-                        No progress history yet
-                    </h3>
-
-                    <p>
-                        Your readiness history will appear here as
-                        you update your skills.
-                    </p>
-
+                    <h3>No skill requirements found</h3>
+                    <p>This career does not have any required skills yet.</p>
                 </div>
 
             {% endif %}
