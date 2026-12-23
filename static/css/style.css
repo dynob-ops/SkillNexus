@@ -4957,3 +4957,170 @@ img, canvas, svg { max-width: 100%; }
     }
 
 }
+
+
+/* SKILLNEXUS INTRO ANIMATION */
+
+.intro-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 99999;
+    background: #03040b;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+}
+
+html.intro-pending .intro-overlay {
+    display: flex;
+}
+
+html.intro-pending,
+html.intro-pending body {
+    overflow: hidden;
+}
+
+.intro-content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    padding: 24px;
+}
+
+.intro-logo-wrapper {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 420px;
+    height: 340px;
+}
+
+.intro-logo {
+    display: block !important;
+    width: 100% !important;
+    height: 100% !important;
+    object-fit: contain;
+    filter: drop-shadow(0 0 35px rgba(0, 180, 255, 0.35));
+}
+
+.intro-title {
+    margin: 18px 0 0;
+    color: #ffffff;
+    font-size: clamp(34px, 5vw, 52px);
+    font-weight: 700;
+    letter-spacing: 3px;
+    opacity: 0;
+    transform: translateY(18px);
+    animation: introTextReveal 1s ease 0.8s forwards;
+}
+
+.intro-tagline {
+    margin-top: 12px;
+    color: #a9b6d1;
+    font-size: 15px;
+    letter-spacing: 2px;
+    opacity: 0;
+    transform: translateY(12px);
+    animation: introTextReveal 1s ease 1.4s forwards;
+}
+
+.intro-skip {
+    margin-top: 55px;
+    padding: 10px 18px;
+    border: 1px solid rgba(130, 160, 210, 0.3);
+    border-radius: 30px;
+    background: transparent;
+    color: #b9c8e8;
+    font-size: 13px;
+    cursor: pointer;
+    opacity: 0;
+    animation: introTextReveal 0.8s ease 2s forwards;
+    transition: 0.3s ease;
+}
+
+.intro-skip:hover {
+    border-color: #50cfff;
+    color: #ffffff;
+    box-shadow: 0 0 18px rgba(50, 180, 255, 0.2);
+}
+
+@keyframes introLogoReveal {
+    0% {
+        opacity: 0;
+        transform: scale(0.65);
+        filter: blur(12px);
+    }
+    70% {
+        opacity: 1;
+        transform: scale(1.08);
+        filter: blur(0);
+    }
+    100% {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+@keyframes introTextReveal {
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+html.intro-pending .intro-overlay {
+    animation: introFadeOut 0.8s ease 4.5s forwards;
+}
+
+@keyframes introFadeOut {
+    to {
+        opacity: 0;
+        visibility: hidden;
+    }
+}
+
+/* NAVBAR BRAND LOGO */
+
+.logo a {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    text-decoration: none;
+}
+
+.navbar-logo {
+    width: 42px;
+    height: 42px;
+    object-fit: contain;
+}
+
+/* MOBILE */
+
+@media (max-width: 600px) {
+    .intro-logo-wrapper {
+        width: 280px;
+        height: 230px;
+    }
+
+    .intro-tagline {
+        font-size: 12px;
+        letter-spacing: 1px;
+    }
+
+    .navbar-logo {
+        width: 34px;
+        height: 34px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .intro-logo-wrapper,
+    .intro-title,
+    .intro-tagline,
+    .intro-skip {
+        animation-duration: 0.01ms;
+        animation-delay: 0ms;
+    }
+}

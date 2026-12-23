@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 
@@ -13,32 +14,111 @@
     </title>
 
     <link rel="stylesheet"
-      href="{{ url_for('static', filename='css/style.css', v=4) }}">
+          href="{{ url_for('static', filename='css/style.css', v=6) }}">
+
+    <link rel="icon"
+          href="{{ url_for('static', filename='images/skillnexus-logo.png') }}">
 
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
-    <style>
-    .ai-report-card .ai-list-item p {
-        font-size: 22px !important;
-        color: yellow !important;
-    }
+    <script>
+        try {
+            if (!sessionStorage.getItem("skillnexusIntroSeen")) {
+                document.documentElement.classList.add("intro-pending");
+            }
+        } catch (error) {}
+    </script>
 
-</style>
+    <style>
+
+        .ai-report-card .ai-list-item p {
+            font-size: 22px !important;
+            color: yellow !important;
+        }
+
+        /* INTRO LOGO VISIBILITY */
+
+        .intro-logo-wrapper {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 260px;
+            height: 220px;
+        }
+
+        .intro-logo {
+            display: block !important;
+            width: 100% !important;
+            height: 100% !important;
+            object-fit: contain;
+            visibility: visible !important;
+        }
+
+        /* NAVBAR LOGO VISIBILITY */
+
+        .logo a {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+        }
+
+        .navbar-logo {
+            display: block !important;
+            width: 42px;
+            height: 42px;
+            object-fit: contain;
+        }
+
+    </style>
 
 </head>
 
-
 <body>
 
+    <!-- SKILLNEXUS INTRO -->
+
+    <div class="intro-overlay" id="skillnexusIntro">
+
+        <div class="intro-content">
+
+            <div class="intro-logo-wrapper">
+
+                <img
+                    src="{{ url_for('static', filename='images/skillnexus-logo.png') }}"
+                    alt="SkillNexus Logo"
+                    class="intro-logo">
+
+            </div>
+
+            <h1 class="intro-title">
+                SkillNexus
+            </h1>
+
+            <p class="intro-tagline">
+                Discover Skills. Define Your Future.
+            </p>
+
+        </div>
+
+    </div>
+
+
+    <!-- NAVBAR -->
+
     <nav class="navbar">
-
-
-        <!-- LOGO -->
 
         <div class="logo">
 
             <a href="{{ url_for('home') }}">
-                SkillNexus
+
+                <img
+                    src="{{ url_for('static', filename='images/skillnexus-logo.png') }}"
+                    alt="SkillNexus"
+                    class="navbar-logo">
+
+                <span>SkillNexus</span>
+
             </a>
 
         </div>
@@ -48,36 +128,21 @@
 
         <div class="nav-links">
 
-            <a href="{{ url_for('home') }}">
-                Home
-            </a>
-
+            <a href="{{ url_for('home') }}">Home</a>
 
             {% if session.get("user_id") %}
 
-                <a href="{{ url_for('dashboard') }}">
-                    Dashboard
-                </a>
+                <a href="{{ url_for('dashboard') }}">Dashboard</a>
 
-                <a href="{{ url_for('skills') }}">
-                    Skills
-                </a>
+                <a href="{{ url_for('skills') }}">Skills</a>
 
-                <a href="{{ url_for('careers') }}">
-                    Careers
-                </a>
+                <a href="{{ url_for('careers') }}">Careers</a>
 
-                <a href="{{ url_for('progress') }}">
-                    Progress
-                </a>
+                <a href="{{ url_for('progress') }}">Progress</a>
 
-                <a href="{{ url_for('ai_advisor') }}">
-                    AI Advisor
-                </a>
-                
-                <a href="{{ url_for('resume_analyzer') }}">
-                    Resume Analyzer
-                </a>
+                <a href="{{ url_for('ai_advisor') }}">AI Advisor</a>
+
+                <a href="{{ url_for('resume_analyzer') }}">Resume Analyzer</a>
 
             {% endif %}
 
@@ -90,24 +155,16 @@
 
             {% if session.get("user_id") %}
 
-
-                <!-- PROFILE BUTTON -->
-
                 <a href="{{ url_for('profile') }}"
                    class="nav-profile-button">
 
                     <div class="nav-profile-avatar">
-
                         {{ session.get("user_name", "U")[0]|upper }}
-
                     </div>
-
 
                     <div class="nav-profile-info">
 
-                        <span class="nav-profile-greeting">
-                            Hi,
-                        </span>
+                        <span class="nav-profile-greeting">Hi,</span>
 
                         <strong>
                             {{ session.get("user_name", "User") }}
@@ -115,42 +172,23 @@
 
                     </div>
 
-
-                    <span class="nav-profile-arrow">
-                        ↓
-                    </span>
+                    <span class="nav-profile-arrow">↓</span>
 
                 </a>
 
-
-                <!-- LOGOUT -->
-
-                <a href="{{ url_for('logout') }}"
-                   class="login-btn">
-
+                <a href="{{ url_for('logout') }}" class="login-btn">
                     Logout
-
                 </a>
-
 
             {% else %}
 
-
-                <a href="{{ url_for('login') }}"
-                   class="login-btn">
-
+                <a href="{{ url_for('login') }}" class="login-btn">
                     Login
-
                 </a>
 
-
-                <a href="{{ url_for('register') }}"
-                   class="signup-btn">
-
+                <a href="{{ url_for('register') }}" class="signup-btn">
                     Get Started
-
                 </a>
-
 
             {% endif %}
 
@@ -164,7 +202,6 @@
     <main>
 
         {% block content %}
-
         {% endblock %}
 
     </main>
@@ -175,14 +212,45 @@
     <footer>
 
         <p>
-
             © 2026 SkillNexus.
             Discover your skills. Build your future.
-
         </p>
 
     </footer>
 
+
+    <!-- INTRO SCRIPT -->
+
+    <script>
+
+        document.addEventListener("DOMContentLoaded", function () {
+
+            const intro = document.getElementById("skillnexusIntro");
+
+            if (
+                !intro ||
+                !document.documentElement.classList.contains("intro-pending")
+            ) {
+                return;
+            }
+
+            function finishIntro() {
+
+                document.documentElement.classList.remove("intro-pending");
+
+                intro.style.display = "none";
+
+                try {
+                    sessionStorage.setItem("skillnexusIntroSeen", "true");
+                } catch (error) {}
+
+            }
+
+            setTimeout(finishIntro, 5300);
+
+        });
+
+    </script>
 
 </body>
 
