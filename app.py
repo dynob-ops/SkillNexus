@@ -23,7 +23,7 @@ UPLOAD_FOLDER = os.path.join(
 
 os.makedirs(UPLOAD_FOLDER, exist_ok=True)
 
-app.secret_key = "skillnexus-secret-key"
+app.secret_key = os.getenv("SECRET_KEY")
 
 app.config["MYSQL_HOST"] = "localhost"
 app.config["MYSQL_USER"] = "root"
