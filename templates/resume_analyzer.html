@@ -51,8 +51,9 @@
                 </label>
 
                 <p>
-                    My original PDF is not sent to SKILLNEXUS AI. Personal information
-                    such as email and phone number is redacted before processing.
+                    My original PDF is not sent to SkillNexus AI.
+                    Personal information such as email and phone number
+                    is redacted before processing.
                 </p>
             </div>
 
@@ -64,93 +65,177 @@
 
     </div>
 
-    <!-- Keep your existing analysis results section here -->
+    {% if error %}
 
-
-{% if error %}
-    <div class="dashboard-card">
-        <h3>Analysis Error</h3>
-        <p>{{ error }}</p>
-    </div>
-{% endif %}
-
-{% if analysis %}
-
-<div class="dashboard-card ai-report-card">
-
-    <h2>Resume Analysis Report</h2>
-
-    <div class="career-match-card">
-        <p>Career Match</p>
-        <h2>{{ analysis.career_match }}%</h2>
-        <span>{{ career.career_name }}</span>
-    </div>
-
-    <div class="ai-section">
-        <h3>Resume Strengths</h3>
-
-        <div class="ai-list">
-            {% for strength in analysis.strengths %}
-                <div class="ai-list-item strength-item">
-                    <span>✓</span>
-                    <p>{{ strength }}</p>
-                </div>
-            {% endfor %}
+        <div class="dashboard-card">
+            <h3>Analysis Error</h3>
+            <p>{{ error }}</p>
         </div>
-    </div>
 
-    <div class="ai-section">
-        <h3>Missing Skills</h3>
+    {% endif %}
 
-        <div class="ai-list">
-            {% for skill in analysis.missing_skills %}
-                <div class="ai-list-item missing-item">
-                    <span>!</span>
-                    <p>{{ skill }}</p>
+    {% if analysis %}
+
+        <div class="dashboard-card ai-report-card">
+
+            <h2>Resume Analysis Report</h2>
+            <p>AI-powered assessment of your career readiness.</p>
+
+            <div class="ai-section">
+                <h3>Analysis Details</h3>
+                <div class="ai-list-item">
+                    <p><strong>Resume:</strong> {{ analysis.filename }}</p>
+                    <p><strong>Target Career:</strong> {{ career.career_name }}</p>
                 </div>
-            {% endfor %}
+            </div>
+
+            <div class="career-match-card">
+
+                <p>Overall Career Match</p>
+
+                <h2>{{ analysis.career_match }}%</h2>
+
+                <div class="career-match-progress">
+                    <div
+                        class="career-match-fill"
+                        style="width: {{ [[analysis.career_match|int, 0]|max, 100]|min }}%;"
+                    ></div>
+                </div>
+
+                <span>{{ career.career_name }}</span>
+
+            </div>
+
+            <div class="ai-section">
+
+                <h3>Resume Strengths</h3>
+
+                <div class="ai-list">
+
+                    {% for strength in analysis.strengths %}
+
+                        <div class="ai-list-item strength-item">
+                            <span>✓</span>
+                            <p>{{ strength }}</p>
+                        </div>
+
+                    {% else %}
+
+                        <p>No specific strengths identified.</p>
+
+                    {% endfor %}
+
+                </div>
+
+            </div>
+
+            <div class="ai-section">
+
+                <h3>Missing Skills</h3>
+
+                <div class="ai-list">
+
+                    {% for skill in analysis.missing_skills %}
+
+                        <div class="ai-list-item missing-item">
+                            <span>!</span>
+                            <p>{{ skill }}</p>
+                        </div>
+
+                    {% else %}
+
+                        <p>No major missing skills identified.</p>
+
+                    {% endfor %}
+
+                </div>
+
+            </div>
+
+            <div class="ai-section">
+
+                <h3>Skill-by-Skill Analysis</h3>
+
+                {% for skill in analysis.skill_analysis %}
+
+                    <div class="ai-list-item skill-analysis-item">
+
+                        <h4>{{ skill.skill_name }}</h4>
+
+                        <p>
+                            <strong>Status:</strong>
+                            {{ skill.status }}
+                        </p>
+
+                        <p>
+                            <strong>Resume Evidence:</strong>
+                            {{ skill.evidence }}
+                        </p>
+
+                        <p>
+                            <strong>Recommendation:</strong>
+                            {{ skill.recommendation }}
+                        </p>
+
+                    </div>
+
+                {% else %}
+
+                    <p>No skill analysis available.</p>
+
+                {% endfor %}
+
+            </div>
+
+            <div class="ai-section">
+
+                <h3>Improvement Plan</h3>
+
+                <div class="ai-list">
+
+                    {% for step in analysis.improvement_plan %}
+
+                        <div class="ai-list-item">
+                            <span>{{ loop.index }}.</span>
+                            <p>{{ step }}</p>
+                        </div>
+
+                    {% else %}
+
+                        <p>No improvement recommendations available.</p>
+
+                    {% endfor %}
+
+                </div>
+
+            </div>
+
+            <div class="ai-section">
+
+                <h3>Suggested Projects</h3>
+
+                <div class="ai-list">
+
+                    {% for project in analysis.suggested_projects %}
+
+                        <div class="ai-list-item">
+                            <span>✦</span>
+                            <p>{{ project }}</p>
+                        </div>
+
+                    {% else %}
+
+                        <p>No project suggestions available.</p>
+
+                    {% endfor %}
+
+                </div>
+
+            </div>
+
         </div>
-    </div>
 
-    <div class="ai-section">
-        <h3>Skill Analysis</h3>
-
-        {% for skill in analysis.skill_analysis %}
-            <div class="ai-list-item">
-                <div>
-                    <h4>{{ skill.skill_name }}</h4>
-                    <p>{{ skill.status }}</p>
-                    <p>{{ skill.evidence }}</p>
-                    <p>{{ skill.recommendation }}</p>
-                </div>
-            </div>
-        {% endfor %}
-    </div>
-
-    <div class="ai-section">
-        <h3>Improvement Plan</h3>
-
-        {% for step in analysis.improvement_plan %}
-            <div class="ai-list-item">
-                <p>{{ step }}</p>
-            </div>
-        {% endfor %}
-    </div>
-
-    <div class="ai-section">
-        <h3>Suggested Projects</h3>
-
-        {% for project in analysis.suggested_projects %}
-            <div class="ai-list-item">
-                <p>{{ project }}</p>
-            </div>
-        {% endfor %}
-    </div>
-
-</div>
-
-{% endif %}
-
+    {% endif %}
 
 </section>
 
